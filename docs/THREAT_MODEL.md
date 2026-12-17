@@ -8,9 +8,10 @@ component, permission or data flow changes.
 Related documents: [SECURITY.md](../SECURITY.md) (what Access Key Migration Assistant can access and store),
 [SAFETY.md](SAFETY.md) (the write-path gates and how to stop a run), [ARCHITECTURE.md](ARCHITECTURE.md).
 
-> **Review status:** this threat model is maintained with the code and was reviewed before publication. The fixes
-> made in response are in section 7 (T1 and E2 for the first of the two Medium findings, T2 and T5 for the second);
-> open items are in section 9.
+> **Review status:** this threat model is maintained with the code and was reviewed before publication. That review
+> raised two Medium findings: roles that already existed were not held to the workload boundary, and some write steps
+> could run without a second person's approval. The fixes are in section 7 (T1 and E2 for the first,
+> T2 and T5 for the second); open items are in section 9.
 
 ## 1. What Access Key Migration Assistant does
 
@@ -58,7 +59,7 @@ is possible it is listed in section 9.
  |  CloudFront (dashboard)    API Gateway + Cognito authorizer --> API function (access-key-migration-api)              |
  |                                                                  |  start / stop runs, SendTaskSuccess    |
  |  DynamoDB access-key-migration-data (evidence, plans, approvals + tokens)    v                                       |
- |  DynamoDB access-key-migration-audit (append-only)            Step Functions: collection, plan, migration, rotation  |
+ |  DynamoDB access-key-migration-audit (no update/delete)       Step Functions: collection, plan, migration, rotation  |
  |  S3 Athena results  |  KMS key  |  SNS (approval emails)  |  EventBridge Scheduler (rotation)            |
  |                                                   Lambda functions access-key-migration-*                            |
  |         TB5: one Converse call per question (optional) ----------------------> Amazon Bedrock            |
@@ -130,7 +131,7 @@ cannot see calls the CloudTrail trail does not record. A compromised AWS service
 | Discovery role to Access Key Migration Assistant | IAM users, key IDs (never secrets), last-used dates, policies, trail settings, workload metadata, secret names and tags (never values) | TLS; temporary credentials. Explicit deny on `secretsmanager:GetSecretValue`, `ssm:GetParameter*` and `kms:Decrypt`. |
 | Optional configuration scan | Lambda and CodeBuild environment, EC2 user data | Compared with key IDs in memory; only the location is stored. Off unless `EnableConfigScan=true`. |
 | Trail bucket to Athena to Access Key Migration Assistant | Aggregates per key: counts, services, actions, Regions, source IPs, user agents | Results bucket encrypted with the Access Key Migration Assistant KMS key; results expire after 30 days. |
-| Access Key Migration Assistant to DynamoDB | Evidence, plans, approvals with task tokens, audit records | Customer-managed KMS key; point-in-time recovery; the API never returns task tokens. |
+| Access Key Migration Assistant to DynamoDB | Evidence, plans, approvals with task tokens, audit records | Customer managed key; point-in-time recovery; the API never returns task tokens. |
 | Remediation role to the target account | `access-key-migration-plan-*` stacks, workload updates, key deactivation and deletion | Only after approval, only while write mode is on, only on tagged resources. |
 | Remediation role reads secrets | `secretsmanager:GetSecretValue` on secrets in the same account tagged `access-key-migration:managed=true`, with `kms:Decrypt` through Secrets Manager on any key; `lambda:GetFunctionConfiguration` (environment values) on functions tagged `access-key-migration:remediation-allowed=true` | Tag only secrets that hold nothing but the access key: rotation reads and rewrites the whole secret JSON. |
 | Discovery role reads workload configuration | Always: `ecs:DescribeTaskDefinition` and `ecs:DescribeTasks` on `*`, which return container environment variables in plaintext (no KMS involved). `lambda:GetFunctionConfiguration` on `*` is also always allowed, but Lambda returns a function's environment values only if the caller may decrypt them, and the role's `kms:Decrypt` Deny stops that unless `EnableConfigScan=true`. With `EnableConfigScan=true`: Lambda environment values under the AWS managed key `aws/lambda` (under a customer managed key only if its key policy allows the role), CodeBuild environment variables, EC2 user data | Values are compared with key IDs in memory and only the location is stored; but the role can read them, and secrets are often kept there. Tested 1 Dec 2026 in the sandbox with two throwaway functions (one customer managed key with the default key policy, one `aws/lambda`): with `EnableConfigScan=false` the role got neither function's values (Lambda returned a decryption error in their place); with `true` it got the `aws/lambda` function's values only; an administrator got both. |
@@ -161,7 +162,7 @@ Ratings use section 2: L = likelihood, I = impact, R = residual.
 | **I3** | Evidence is sent to a model. | ADV4 | Off by default; one model; identifiers masked; answers checked against the evidence. User and role names, user agents and IPv6 addresses are not masked. | Low | Low | Low |
 | **I4** | Text in CloudTrail (a user agent is chosen by whoever makes the call) tries to steer the explainer's answer. | ADV5 | The model has one tool, `submit_answer`, and cannot change anything; numbers, evidence paths and banned phrases are checked, with one retry and then a fixed fallback; labels, plans and gates are decided by code, never by the model. Evidence goes to the model in a marked data block that the evidence cannot close and that the model is told never to follow; answers containing links, commands or code are rejected; the key page labels a checked answer "numbers and references checked" and says the text is generated (the plan page's description has no label: open item). | Medium | Low | Low |
 | **I5** | The API answers cross-origin requests from any site. | ADV1 | Fixed: with no dashboard origin configured, no `Access-Control-Allow-Origin` header is sent (it used to be `*`). Tokens are sent as a header, not cookies. | Low | Low | Low |
-| **D1** | A key is turned off while a workload still needs it. | ADV5, failures | `ALL_CALLERS_ACCOUNTED` gate; old-key-quiet check after cut-over; 7-day observation; automatic reactivation on a failed health check; deletion only by a separate approval. | Medium | Medium | Medium |
+| **D1** | A key is turned off while a workload still needs it. | ADV5, failures | `ALL_CALLERS_ACCOUNTED` gate; old-key-quiet check after cut-over; 7-day observation; automatic reactivation on a failed health check; in a migration, deleting the old key needs its own approval; in a rotation, the old key is deleted only after the observation period passes without a failed health check or any use of it. | Medium | Medium | Medium |
 | **D2** | Runaway scan cost or API flooding. | ADV1, ADV2 | Per-query scan cutoff (100 GiB default); one scan at a time; paced queries; API throttling (20 requests a second, bursts of 40). Alarms notify the approvals topic on API server errors, on 100 or more refused requests in 5 minutes, on Lambda throttles or errors, and on a failed scan. | Low | Low | Low |
 | **D3** | A caller behind a NAT gateway is linked to the wrong workload, so the all-callers gate passes too early. | ADV5 | A NAT caller is linked only on a strong signal; otherwise it stays unexplained and the owner must confirm. Observation and reactivation still apply. | Low | Medium | Low |
 | **E1** | The discovery role is used to read secrets. | ADV4 | Explicit denies that later Allows cannot override. | Rare | High | Low |

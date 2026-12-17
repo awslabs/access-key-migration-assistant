@@ -79,7 +79,7 @@ created.
 All in the account that hosts Access Key Migration Assistant:
 
 - **DynamoDB** tables `access-key-migration-data` (evidence: key metadata, usage counts, callers' IPs and user agents, plans, which keep workload environment variable names but never their values)
-  and `access-key-migration-audit` (append-only audit trail). Both are encrypted with the customer-managed KMS key
+  and `access-key-migration-audit` (audit trail; its policy stops the deployment's roles updating or deleting records, as below). Both are encrypted with the customer managed key
   `alias/access-key-migration` (key rotation on) and have point-in-time recovery; the audit table also has deletion protection. The audit table's
   policy denies `UpdateItem`, `DeleteItem`, `BatchWriteItem` and PartiQL updates and deletes to every role of the deployment
   (`role/access-key-migration-*`). `PutItem` cannot be limited the same way, so a record written again with an existing key
@@ -88,7 +88,7 @@ All in the account that hosts Access Key Migration Assistant:
   server access logs, and the dashboard bucket's, go to one log bucket per stack (S3-managed encryption, which S3
   server access logging requires; TLS required; kept 90 days). The dashboard bucket is versioned.
 - **CloudWatch Logs** `access-key-migration-*` log groups (three months' retention; one year for the remediation workflows
-  and the API access logs), encrypted with a separate customer-managed key, `alias/access-key-migration-logs`, that
+  and the API access logs), encrypted with a separate customer managed key, `alias/access-key-migration-logs`, that
   CloudWatch Logs may use only for these log groups. The API access logs record each request's Cognito user ID (not
   the email address), source IP, user agent, method, path, status and TLS version. API Gateway writes them with the
   Region's API Gateway CloudWatch role, which the API stack sets; this is an account-level setting shared by every
@@ -102,8 +102,8 @@ Access Key Migration Assistant never stores a secret access key, a session token
 
 ## Data sent to the model
 
-Only when `bedrockModelId` is set: when someone asks a question on a key page, and when a migration plan is generated
-(a short description of the plan):
+Only when `bedrockModelId` is set, in two cases: when someone asks a question on a key page, and when a migration plan
+is generated (the model writes the plan's summary). What is sent:
 
 - For a key: its evidence packet, with counts, dates, services, actions, callers' addresses and user agents, workload
   and owner signals, labels and gaps.
@@ -117,8 +117,8 @@ Only when `bedrockModelId` is set: when someone asks a question on a key page, a
   `IP_1`) before the call. User and role names, user agents and IPv6 addresses are sent as recorded.
 - Some evidence, such as user agents, is text chosen by whoever made the call. The model can't take actions, and
   labels, plans and gates are decided by code, not by the model.
-- The evidence is marked as data the model must not follow, and an answer that contains links, commands or code is
-  rejected.
+- The evidence is sent in a marked block that the model is told to treat as data, not instructions, and an answer
+  that contains links, commands or code is rejected.
 - An answer is shown only if every number and evidence reference in it checks out against the evidence; otherwise
   the deterministic summary is shown with the reason. The check confirms numbers and evidence references, not the
   explanation's reasoning. On a key page, an answer written by the model is labelled "numbers and references
@@ -141,8 +141,9 @@ Only when `bedrockModelId` is set: when someone asks a question on a key page, a
   `requireMfa=false` turns this off; use it only for a short-lived lab.
 - The API function verifies each request's Cognito ID token itself (signature, issuer, app client, expiry) and
   uses only that token's claims, so invoking the function directly with made-up claims does not work.
-- Approvers are compared with requesters by their Cognito user ID, which never changes, as well as their email
-  address. Users cannot change their own email address.
+- Approvers are compared with requesters by their Cognito user ID, which never changes; a matching email address is
+  also refused. A person recorded without a user ID can't approve, so a changed email address can't get round the
+  check.
 - Access by group: `access-key-migration-viewers` (read), `access-key-migration-operators` (scan, plan, stop), `access-key-migration-approvers`
   (approve steps). The API checks the groups in the user's current ID token, so removing someone from a group takes
   effect only when that token expires, up to an hour later. Cognito can't revoke ID tokens, so global sign-out

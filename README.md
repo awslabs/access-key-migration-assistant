@@ -218,13 +218,13 @@ because a completed migration depends on its role and policy.
 
 | Guardrail | How it is enforced |
 |---|---|
-| No false "safe to delete" | Four evidence labels only; banned phrases are rejected in code (explainer grounding check) and in tests. |
+| No false "safe to delete" | Four evidence labels only; banned phrases are rejected in code (the explainer's answer check) and in tests. |
 | Read/write separation | Discovery role is read-only with an explicit Deny on `GetSecretValue`, `ssm:GetParameter*` and `kms:Decrypt` (with the opt-in config scan, decryption only through Lambda, to read function environments); remediation role is a separate opt-in stack, tag-scoped, and trusted only by the assistant's migration and rotation roles listed in `AccessKeyMigrationRoleArns` (required). Every role it creates carries a permissions boundary, and it may pass only `/access-key-migration/` roles and roles you list. |
 | Scope you control | Accounts/OUs/Regions in config; resources must be tagged to be changed; `access-key-migration:protected=true` users are denied. Root keys are reported but excluded from automation. |
 | No secret values to the model | Evidence packets are built from metadata and counts, not secret values. A pseudonymiser masks key IDs, account IDs and IPv4 addresses; user and role names, user agents and IPv6 addresses are sent as recorded. Strings that look like secrets are redacted, but redaction is pattern based, and caller-chosen text such as user agents is passed as recorded. Rotation writes the new secret to Secrets Manager in the same Lambda invocation and never returns it. |
 | Human approval | Migration: Step Functions `waitForTaskToken` before deploy, after the tasks you do yourself (such as a code change), before deactivation and before deletion. Rotation: one approval per run; scheduled runs can skip it only when two approvers opted the rotation policy out (see SECURITY.md). The API checks that the approver is a different Cognito user from the requester. |
 | Policies based on observed use | Policies come from IAM Access Analyzer [policy generation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html), which uses the activity CloudTrail recorded during the analysis period (fallback: observed actions, flagged for review), then `ValidatePolicy` + `CheckNoNewAccess`. Placeholders/wildcards block execution until reviewed. Review the policy for actions the workload uses less often than the analysis period, such as yearly or disaster-recovery jobs. |
-| Rollback and audit | An audit table that the assistant's own roles can only add to; automatic reactivation during observation if an alarm you name goes into alarm (or is missing or has no data), the health-check function you name reports a problem, a migrated Lambda function reports errors, or the old key is used; workload rollback before deactivation. |
+| Rollback and audit | An audit table whose policy stops the assistant's own roles updating or deleting records (a record written again with the same key can still replace one; see SECURITY.md); automatic reactivation during observation if an alarm you name goes into alarm (or is missing or has no data), the health-check function you name reports a problem, a migrated Lambda function reports errors, or the old key is used; workload rollback before deactivation. |
 | Evidence coverage and cost | Coverage record per account (trail, Regions, read events, data events, retention, bucket); Athena bytes scanned and estimated cost stored per run; workgroup scan cutoff. |
 | Unaccounted callers | `ALL_CALLERS_ACCOUNTED` gate: every observed caller fingerprint must map to a registered consumer before deactivation or rotation. |
 
@@ -234,7 +234,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SAFETY.md](d
 - **Athena**: billed per TB scanned. Partition projection prunes by account/Region/day; all windows are computed from one scan per query type per account. The workgroup enforces `athenaBytesScannedCutoff`.
 - **IAM Access Analyzer**: unused-access analyzers are billed per IAM role/user analysed per month; policy generation is not separately charged at the time of writing (verify current pricing).
 - **CloudTrail data events** add cost; enable only the selectors you need.
-- **Bedrock**: one Converse call per question (plus one retry if grounding fails).
+- **Bedrock**: one Converse call per question (plus one retry if the answer check fails).
 
 ## Things to verify in a test account before production
 1. Whether calls signed with a *deactivated* key appear in CloudTrail for your services. Access Key Migration Assistant treats any such event as "consumer still trying" but relies primarily on health alarms.

@@ -15,7 +15,7 @@ The first public release of Access Key Migration Assistant on AWS, licensed unde
   each step waits for a second person to approve with MFA, changes can be rolled back until the old key is deleted,
   and the old key is deleted only after an observation period.
 - Security logging and transport: API Gateway access logs; every log group encrypted with a dedicated KMS key; S3 server
-  access logs; an audit table the deployment's own roles can only add to; TLS 1.2 or 1.3 only on the API endpoint;
+  access logs; an audit table whose policy stops the deployment's own roles updating or deleting records; TLS 1.2 or 1.3 only on the API endpoint;
   CloudWatch alarms and CloudTrail-based detections that notify the approvals topic, checked by a daily canary.
 - Hardened before release after security reviews: both target-account roles trust only the assistant's exact role ARNs
   (required); a tighter default workload boundary; roles passed only to ECS tasks and EC2; rotation secrets only in

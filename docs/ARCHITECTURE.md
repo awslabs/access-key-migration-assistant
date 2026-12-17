@@ -3,7 +3,7 @@
 ## Stacks (infra/)
 | Stack | Contents |
 |---|---|
-| `access-key-migration-data` | KMS key, DynamoDB evidence table (+GSI1), append-only audit table (PITR, deletion protection), Athena workgroup (scan cutoff), Glue database, results bucket. |
+| `access-key-migration-data` | KMS key, DynamoDB evidence table (+GSI1), audit table (the deployment's roles can't update or delete records; PITR, deletion protection), Athena workgroup (scan cutoff), Glue database, results bucket. |
 | `access-key-migration-pipeline` | Accounts, Inventory, Coverage, Usage, Correlate Lambdas; collection state machine; daily EventBridge schedule; Explainer Lambda. |
 | `access-key-migration-remediation` | Planner, Steps, Rotation, Approvals Lambdas; plan / migration / rotation state machines; SNS approvals topic; rotation schedule group + scheduler role. |
 | `access-key-migration-web` | Private S3 bucket + CloudFront (OAC, security headers). |
