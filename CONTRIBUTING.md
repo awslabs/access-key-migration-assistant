@@ -1,59 +1,79 @@
-# Contributing Guidelines
+# Contributing
 
-Thank you for your interest in contributing to our project. Whether it's a bug report, new feature, correction, or additional
-documentation, we greatly value feedback and contributions from our community.
+Thank you for your interest in Access Key Migration Assistant on AWS.
 
-Please read through this document before submitting any issues or pull requests to ensure we have all the necessary
-information to effectively respond to your bug report or contribution.
+Please read this document before you report a bug or send a change, so we have everything we need to act on it.
 
+## Reporting bugs and requesting features
 
-## Reporting Bugs/Feature Requests
+Use the repository's issue tracker. Check existing open and recently closed issues first. Please include:
 
-We welcome you to use the GitHub issue tracker to report bugs or suggest features.
+- the Access Key Migration Assistant version (see [VERSION](VERSION)) and the Region you deploy to;
+- what you did, what you expected and what happened, with the smallest set of steps that shows it;
+- any changes you made to the code or the deploy settings, apart from your own trail bucket and account IDs.
 
-When filing an issue, please check existing open, or recently closed, issues to make sure somebody else hasn't already
-reported the issue. Please try to include as much information as you can. Details like these are incredibly useful:
+**Never include** access keys, secret values, the `ExternalId`, session tokens, or log extracts that contain any of
+them. Replace account IDs with `111122223333`, and show key IDs only by their last four characters.
 
-* A reproducible test case or series of steps
-* The version of our code being used
-* Any modifications you've made relevant to the bug
-* Anything unusual about your environment or deployment
+## Security problems
 
+Do **not** open a public issue for a suspected security problem. Follow [SECURITY.md](SECURITY.md), or report it to
+AWS Security through the [vulnerability reporting page](https://aws.amazon.com/security/vulnerability-reporting/).
 
-## Contributing via Pull Requests
-Contributions via pull requests are much appreciated. Before sending us a pull request, please ensure that:
+## Sending a change
 
-1. You are working against the latest source on the *main* branch.
-2. You check existing open, and recently merged, pull requests to make sure someone else hasn't addressed the problem already.
-3. You open an issue to discuss any significant work - we would hate for your time to be wasted.
+Before you start on anything larger than a small fix, open an issue to discuss it: we may already be working on it,
+or it may not fit the safety model in [docs/SAFETY.md](docs/SAFETY.md).
 
-To send us a pull request, please:
-
-1. Fork the repository.
-2. Modify the source; please focus on the specific change you are contributing. If you also reformat all the code, it will be hard for us to focus on your change.
-3. Ensure local tests pass.
-4. Commit to your fork using clear commit messages.
-5. Send us a pull request, answering any default questions in the pull request interface.
-6. Pay attention to any automated CI failures reported in the pull request, and stay involved in the conversation.
-
-GitHub provides additional document on [forking a repository](https://help.github.com/articles/fork-a-repo/) and
-[creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
-
-
-## Finding contributions to work on
-Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
-
+1. Work against the latest source on the default branch.
+2. Keep the change focused. Do not reformat code you are not changing.
+3. Keep read-only the default. A change that can write to a customer account must keep every existing control:
+   the `enableWrites` flag, the opt-in role, the tags, the safety gates and the second-person approval.
+4. Add or update unit tests. `make test` and `make check` must pass, and `python3 tools/make_release.py --source .
+   --check-only` must report no findings.
+5. Run the scanners in `tools/run_security_scans.sh` and fix any new high or critical finding.
+6. Add a line to [docs/CHANGELOG.md](docs/CHANGELOG.md) that says what changed and why.
+7. Add the licence header to any new source file (see [Licensing](#licensing)).
+8. Describe the change and how you tested it in the pull request, using the template, and answer
+   any review comments.
 
 ## Code of Conduct
-This project has adopted the [Amazon Open Source Code of Conduct](https://aws.github.io/code-of-conduct).
-For more information see the [Code of Conduct FAQ](https://aws.github.io/code-of-conduct-faq) or contact
-opensource-codeofconduct@amazon.com with any additional questions or comments.
 
-
-## Security issue notifications
-If you discover a potential security issue in this project we ask that you notify AWS/Amazon Security via our [vulnerability reporting page](http://aws.amazon.com/security/vulnerability-reporting/). Please do **not** create a public github issue.
-
+This project has adopted the Amazon Open Source Code of Conduct: see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licensing
 
-See the [LICENSE](LICENSE) file for our project's licensing. We will ask you to confirm the licensing of your contribution.
+This project is licensed under the Apache License, Version 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Every pull request includes this statement from the pull request template:
+
+> By submitting this pull request, I confirm that you can use, modify, copy, and redistribute this contribution,
+> under the terms of your choice.
+
+### File headers and copyright
+
+Every source file starts with this header, written as a comment in that file's language:
+
+```
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+```
+
+Add it to any new source file. `tools/make_release.py --check-only` reports a source file without it.
+
+You keep the copyright in your contribution. If you or your employer want a copyright notice, keep the existing
+lines and add one under them, in each file you changed and in [NOTICE](NOTICE):
+
+```
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+Portions Copyright <year> <your company or name>.
+```
+
+### Dependencies
+
+A pull request that adds a dependency must say why it is needed. Every pull request is checked automatically for
+new dependencies with a known vulnerability, or with a licence outside the allow list for Apache-2.0 projects. A
+dependency under any other licence, or an unusual one, needs a licence review by the maintainers before it can be
+merged. If a permissively licensed alternative does the same job, we will ask you to use it. Indirect dependencies
+count too.

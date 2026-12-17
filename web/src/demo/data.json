@@ -1,0 +1,5856 @@
+{
+ "generated_at": "2026-11-17T06:00:00Z",
+ "config": {
+  "enable_writes": true,
+  "enable_config_scan": true,
+  "windows": [
+   30,
+   90,
+   180
+  ],
+  "mode": "organization",
+  "bedrock_configured": true,
+  "user": "demo-operator@example.com",
+  "groups": [
+   "access-key-migration-approvers",
+   "access-key-migration-operators",
+   "access-key-migration-viewers"
+  ],
+  "observation_window_days": 7
+ },
+ "keys": [
+  {
+   "key_id": "AKIA4KSDEMOPAYMNT001",
+   "key_id_masked": "AKIA...T001",
+   "account_id": "111122223333",
+   "user_name": "payment-service-user",
+   "status": "Active",
+   "age_days": 420,
+   "last_used": {
+    "date": "2026-11-16T06:00:00Z",
+    "service": "s3",
+    "region": "us-east-1",
+    "source": "iam:GetAccessKeyLastUsed",
+    "days_since": 1
+   },
+   "never_used": false,
+   "label": "ACTIVE_DEPENDENCY_OBSERVED",
+   "recommended_path": "ROLE_MIGRATION",
+   "evidence_completeness": 100,
+   "workload_class": "ECS_FARGATE",
+   "owner": "payments-platform",
+   "flags": {
+    "is_root": false,
+    "quarantined": false,
+    "password_enabled": false,
+    "mfa_active": false,
+    "second_key_present": false
+   },
+   "present": true,
+   "collected_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "key_id": "AKIA4KSDEMOREPORT002",
+   "key_id_masked": "AKIA...T002",
+   "account_id": "111122223333",
+   "user_name": "legacy-reporting",
+   "status": "Active",
+   "age_days": 980,
+   "last_used": {
+    "date": "2026-09-30T06:00:00Z",
+    "service": "s3",
+    "region": "us-east-1",
+    "source": "iam:GetAccessKeyLastUsed",
+    "days_since": 48
+   },
+   "never_used": false,
+   "label": "LIKELY_DEPENDENCY_OWNER_CONFIRMATION_NEEDED",
+   "recommended_path": "INVESTIGATE_DEPENDENCY",
+   "evidence_completeness": 100,
+   "workload_class": "EC2",
+   "owner": "finance-data",
+   "flags": {
+    "is_root": false,
+    "quarantined": false,
+    "password_enabled": false,
+    "mfa_active": false,
+    "second_key_present": false
+   },
+   "present": true,
+   "collected_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "key_id": "AKIA4KSDEMOORPHAN003",
+   "key_id_masked": "AKIA...N003",
+   "account_id": "111122223333",
+   "user_name": "old-migration-tool",
+   "status": "Active",
+   "age_days": 610,
+   "last_used": {
+    "date": null,
+    "service": null,
+    "region": null,
+    "source": "iam:GetAccessKeyLastUsed",
+    "days_since": null
+   },
+   "never_used": true,
+   "label": "LOW_OBSERVED_ACTIVITY_RISK",
+   "recommended_path": "RETIREMENT_CANDIDATE_AFTER_REVIEW",
+   "evidence_completeness": 95,
+   "workload_class": null,
+   "owner": null,
+   "flags": {
+    "is_root": false,
+    "quarantined": false,
+    "password_enabled": false,
+    "mfa_active": false,
+    "second_key_present": false
+   },
+   "present": true,
+   "collected_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "key_id": "AKIA4KSDEMOVENDOR004",
+   "key_id_masked": "AKIA...R004",
+   "account_id": "111122223333",
+   "user_name": "vendor-sync-integration",
+   "status": "Active",
+   "age_days": 300,
+   "last_used": {
+    "date": "2026-11-17T06:00:00Z",
+    "service": "s3",
+    "region": "eu-west-1",
+    "source": "iam:GetAccessKeyLastUsed",
+    "days_since": 0
+   },
+   "never_used": false,
+   "label": "ACTIVE_DEPENDENCY_OBSERVED",
+   "recommended_path": "MANAGED_ROTATION",
+   "evidence_completeness": 100,
+   "workload_class": "EXTERNAL",
+   "owner": "integrations-team",
+   "flags": {
+    "is_root": false,
+    "quarantined": false,
+    "password_enabled": false,
+    "mfa_active": false,
+    "second_key_present": false
+   },
+   "present": true,
+   "collected_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "key_id": "AKIA4KSDEMOLEGACY005",
+   "key_id_masked": "AKIA...Y005",
+   "account_id": "444455556666",
+   "user_name": "ci-deployer",
+   "status": "Active",
+   "age_days": 1200,
+   "last_used": {
+    "date": "2026-05-01T06:00:00Z",
+    "service": "cloudformation",
+    "region": "us-east-1",
+    "source": "iam:GetAccessKeyLastUsed",
+    "days_since": 200
+   },
+   "never_used": false,
+   "label": "INSUFFICIENT_TELEMETRY",
+   "recommended_path": "INVESTIGATE_DEPENDENCY",
+   "evidence_completeness": 0,
+   "workload_class": null,
+   "owner": null,
+   "flags": {
+    "is_root": false,
+    "quarantined": false,
+    "password_enabled": false,
+    "mfa_active": false,
+    "second_key_present": false
+   },
+   "present": true,
+   "collected_at": "2026-11-17T06:00:00Z"
+  }
+ ],
+ "bundles": {
+  "AKIA4KSDEMOPAYMNT001": {
+   "profile": {
+    "key_id": "AKIA4KSDEMOPAYMNT001",
+    "key_id_masked": "AKIA...T001",
+    "account_id": "111122223333",
+    "user_name": "payment-service-user",
+    "user_arn": "arn:aws:iam::111122223333:user/payment-service-user",
+    "user_path": "/",
+    "user_created_at": "2023-01-10T00:00:00Z",
+    "status": "Active",
+    "created_at": "2025-09-23T06:00:00Z",
+    "age_days": 420,
+    "last_used": {
+     "date": "2026-11-16T06:00:00Z",
+     "service": "s3",
+     "region": "us-east-1",
+     "source": "iam:GetAccessKeyLastUsed",
+     "days_since": 1
+    },
+    "never_used": false,
+    "credential_report": null,
+    "access_analyzer": {
+     "available": true,
+     "analyzer_arn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/unused-access",
+     "error": null,
+     "unused_finding": null
+    },
+    "tags": {
+     "Application": "payments",
+     "Environment": "prod"
+    },
+    "owner_hint": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "application_hint": {
+     "value": "payments",
+     "source": "IAM user tag 'Application'",
+     "confidence": "LOW"
+    },
+    "policies": {
+     "attached": [],
+     "inline": [
+      "payments-s3-access"
+     ],
+     "groups": [],
+     "permissions_boundary": null
+    },
+    "flags": {
+     "is_root": false,
+     "quarantined": false,
+     "password_enabled": false,
+     "mfa_active": false,
+     "second_key_present": false
+    },
+    "present": true,
+    "collected_at": "2026-11-17T06:00:00Z",
+    "label": "ACTIVE_DEPENDENCY_OBSERVED",
+    "recommended_path": "ROLE_MIGRATION",
+    "evidence_completeness": 100,
+    "workload_class": "ECS_FARGATE",
+    "owner": "payments-platform"
+   },
+   "usage": {
+    "key_id": "AKIA4KSDEMOPAYMNT001",
+    "windows": {
+     "30": {
+      "window_days": 30,
+      "window_start": "2026-10-19T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 1550,
+      "error_count": 2,
+      "active_days": 23,
+      "first_seen_day": "2026-10-19",
+      "last_seen": "2026-11-16T13:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 1550
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "GetObject",
+        "count": 1194
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 350
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "ListBuckets",
+        "count": 6
+       }
+      ],
+      "regions": [
+       {
+        "region": "us-east-1",
+        "count": 1550
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "10.0.1.15",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 840,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "10.0.1.27",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 700,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "198.51.100.24",
+        "user_agent": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 10,
+        "first_seen": "2026-06-20T16:00:00Z",
+        "last_seen": "2026-11-08T16:00:00Z",
+        "commands": [
+         "s3.ls"
+        ],
+        "ua": {
+         "raw": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+         "tool": "aws-cli",
+         "tool_version": "2.15.30",
+         "language": "python",
+         "os": "macos",
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 3
+     },
+     "90": {
+      "window_days": 90,
+      "window_start": "2026-08-20T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 4520,
+      "error_count": 4,
+      "active_days": 66,
+      "first_seen_day": "2026-08-20",
+      "last_seen": "2026-11-16T13:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 4520
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "GetObject",
+        "count": 3518
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 990
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "ListBuckets",
+        "count": 12
+       }
+      ],
+      "regions": [
+       {
+        "region": "us-east-1",
+        "count": 4520
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "10.0.1.15",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 2520,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "10.0.1.27",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 1980,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "198.51.100.24",
+        "user_agent": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 20,
+        "first_seen": "2026-06-20T16:00:00Z",
+        "last_seen": "2026-11-08T16:00:00Z",
+        "commands": [
+         "s3.ls"
+        ],
+        "ua": {
+         "raw": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+         "tool": "aws-cli",
+         "tool_version": "2.15.30",
+         "language": "python",
+         "os": "macos",
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 3
+     },
+     "180": {
+      "window_days": 180,
+      "window_start": "2026-05-22T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 8990,
+      "error_count": 6,
+      "active_days": 132,
+      "first_seen_day": "2026-05-22",
+      "last_seen": "2026-11-16T13:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 8990
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "GetObject",
+        "count": 7032
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 1940
+       },
+       {
+        "service": "s3.amazonaws.com",
+        "action": "ListBuckets",
+        "count": 18
+       }
+      ],
+      "regions": [
+       {
+        "region": "us-east-1",
+        "count": 8990
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "10.0.1.15",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 5080,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "10.0.1.27",
+        "user_agent": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 3880,
+        "first_seen": "2026-05-21T04:00:00Z",
+        "last_seen": "2026-11-16T13:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-java/2.25.60 Linux/5.10.219-208.866.amzn2.x86_64 OpenJDK_64-Bit_Server_VM/17.0.11+9-LTS Java/17.0.11 vendor/Amazon.com_Inc. exec-env/AWS_ECS_FARGATE io/sync http/Apache cfg/retry-mode/legacy",
+         "tool": "aws-sdk-java",
+         "tool_version": "2.25.60",
+         "language": "java",
+         "os": "linux",
+         "exec_env": "AWS_ECS_FARGATE",
+         "workload_class": "ECS_FARGATE",
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "198.51.100.24",
+        "user_agent": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 30,
+        "first_seen": "2026-06-20T16:00:00Z",
+        "last_seen": "2026-11-08T16:00:00Z",
+        "commands": [
+         "s3.ls"
+        ],
+        "ua": {
+         "raw": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+         "tool": "aws-cli",
+         "tool_version": "2.15.30",
+         "language": "python",
+         "os": "macos",
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 3
+     }
+    },
+    "max_window": 180,
+    "timeline": [
+     {
+      "day": "2026-05-21",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-22",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-25",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-26",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-27",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-28",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-29",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-01",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-02",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-03",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-04",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-05",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-08",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-09",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-10",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-11",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-12",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-15",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-16",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-17",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-18",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-19",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-20",
+      "events": 5,
+      "errors": 1
+     },
+     {
+      "day": "2026-06-22",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-23",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-24",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-25",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-26",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-29",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-30",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-01",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-02",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-03",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-06",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-07",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-08",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-09",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-10",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-13",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-14",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-15",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-16",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-17",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-20",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-21",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-22",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-23",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-24",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-27",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-28",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-29",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-30",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-31",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-03",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-04",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-05",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-06",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-07",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-08",
+      "events": 5,
+      "errors": 1
+     },
+     {
+      "day": "2026-08-10",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-11",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-12",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-13",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-14",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-17",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-18",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-19",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-20",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-21",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-24",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-25",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-26",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-27",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-28",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-31",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-01",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-02",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-03",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-04",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-07",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-08",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-09",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-10",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-11",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-14",
+      "events": 65,
+      "errors": 1
+     },
+     {
+      "day": "2026-09-15",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-16",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-17",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-18",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-21",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-22",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-23",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-24",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-25",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-28",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-29",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-30",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-01",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-02",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-05",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-06",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-07",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-08",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-09",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-11",
+      "events": 5,
+      "errors": 1
+     },
+     {
+      "day": "2026-10-12",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-13",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-14",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-15",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-16",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-19",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-20",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-21",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-22",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-23",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-25",
+      "events": 5,
+      "errors": 1
+     },
+     {
+      "day": "2026-10-26",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-27",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-28",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-29",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-30",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-02",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-03",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-04",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-05",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-06",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-08",
+      "events": 5,
+      "errors": 1
+     },
+     {
+      "day": "2026-11-09",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-10",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-11",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-12",
+      "events": 80,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-13",
+      "events": 60,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-16",
+      "events": 80,
+      "errors": 0
+     }
+    ],
+    "hour_of_week": [
+     {
+      "dow": 1,
+      "hour": 4,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 5,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 6,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 7,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 8,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 9,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 10,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 11,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 12,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 13,
+      "events": 192
+     },
+     {
+      "dow": 1,
+      "hour": 16,
+      "events": 5
+     },
+     {
+      "dow": 2,
+      "hour": 4,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 5,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 6,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 7,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 8,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 9,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 10,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 11,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 12,
+      "events": 176
+     },
+     {
+      "dow": 2,
+      "hour": 13,
+      "events": 176
+     },
+     {
+      "dow": 3,
+      "hour": 4,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 5,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 6,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 7,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 8,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 9,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 10,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 11,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 12,
+      "events": 170
+     },
+     {
+      "dow": 3,
+      "hour": 13,
+      "events": 170
+     },
+     {
+      "dow": 4,
+      "hour": 4,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 5,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 6,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 7,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 8,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 9,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 10,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 11,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 12,
+      "events": 182
+     },
+     {
+      "dow": 4,
+      "hour": 13,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 4,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 5,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 6,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 7,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 8,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 9,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 10,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 11,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 12,
+      "events": 182
+     },
+     {
+      "dow": 5,
+      "hour": 13,
+      "events": 182
+     },
+     {
+      "dow": 6,
+      "hour": 16,
+      "events": 10
+     },
+     {
+      "dow": 7,
+      "hour": 16,
+      "events": 15
+     }
+    ],
+    "periodicity": {
+     "active_days": 133,
+     "window_days": 180,
+     "pattern": "WEEKDAYS",
+     "max_gap_days": 3,
+     "weekday_share": 0.96,
+     "month_edge_share": 0.23,
+     "business_hours_utc_share": 0.6,
+     "advice": []
+    },
+    "computed_at": "2026-11-17T06:00:00Z",
+    "source": "CloudTrail (Athena over S3)"
+   },
+   "sts": {
+    "chains": [],
+    "truncated": false
+   },
+   "correlation": {
+    "candidates": [
+     {
+      "workload_class": "ECS_FARGATE",
+      "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "score": 1.0,
+      "signals": [
+       {
+        "type": "CONFIG_REFERENCE",
+        "detail": "Key ID found in ECS service container payments-api environment:AWS_ACCESS_KEY_ID",
+        "weight": 0.6
+       },
+       {
+        "type": "NETWORK_SOURCE",
+        "detail": "sourceIPAddress 10.0.1.15 belongs to ECS_SERVICE_TASK",
+        "weight": 0.23
+       },
+       {
+        "type": "NETWORK_SOURCE",
+        "detail": "sourceIPAddress 10.0.1.27 belongs to ECS_SERVICE_TASK",
+        "weight": 0.21
+       },
+       {
+        "type": "USER_AGENT",
+        "detail": "userAgent exec-env/AWS_ECS_FARGATE on 57% of events",
+        "weight": 0.23
+       },
+       {
+        "type": "USER_AGENT",
+        "detail": "userAgent exec-env/AWS_ECS_FARGATE on 43% of events",
+        "weight": 0.21
+       },
+       {
+        "type": "TAG_MATCH",
+        "detail": "Resource tag matches IAM user application tag 'payments'",
+        "weight": 0.15
+       }
+      ],
+      "key": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "confidence": "HIGH"
+     },
+     {
+      "workload_class": "EXTERNAL",
+      "resource_arn": null,
+      "score": 0.13,
+      "signals": [
+       {
+        "type": "PUBLIC_SOURCE_IP",
+        "detail": "Public IP 198.51.100.24 not owned by this account (aws-cli)",
+        "weight": 0.13
+       }
+      ],
+      "key": "class:EXTERNAL",
+      "confidence": "LOW"
+     }
+    ],
+    "primary": {
+     "workload_class": "ECS_FARGATE",
+     "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+     "score": 1.0,
+     "signals": [
+      {
+       "type": "CONFIG_REFERENCE",
+       "detail": "Key ID found in ECS service container payments-api environment:AWS_ACCESS_KEY_ID",
+       "weight": 0.6
+      },
+      {
+       "type": "NETWORK_SOURCE",
+       "detail": "sourceIPAddress 10.0.1.15 belongs to ECS_SERVICE_TASK",
+       "weight": 0.23
+      },
+      {
+       "type": "NETWORK_SOURCE",
+       "detail": "sourceIPAddress 10.0.1.27 belongs to ECS_SERVICE_TASK",
+       "weight": 0.21
+      },
+      {
+       "type": "USER_AGENT",
+       "detail": "userAgent exec-env/AWS_ECS_FARGATE on 57% of events",
+       "weight": 0.23
+      },
+      {
+       "type": "USER_AGENT",
+       "detail": "userAgent exec-env/AWS_ECS_FARGATE on 43% of events",
+       "weight": 0.21
+      },
+      {
+       "type": "TAG_MATCH",
+       "detail": "Resource tag matches IAM user application tag 'payments'",
+       "weight": 0.15
+      }
+     ],
+     "key": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+     "confidence": "HIGH"
+    },
+    "owner": {
+     "value": "payments-platform",
+     "source": "workload resource tag 'Owner'",
+     "confidence": "MEDIUM"
+    },
+    "config_refs": [
+     {
+      "key_id": "AKIA4KSDEMOPAYMNT001",
+      "resource_type": "ECS service",
+      "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "workload_class": "ECS_FARGATE",
+      "region": "us-east-1",
+      "location": "container payments-api environment:AWS_ACCESS_KEY_ID"
+     }
+    ],
+    "unattributed_callers": [
+     {
+      "source_ip": "198.51.100.24",
+      "user_agent": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+      "count": 30
+     }
+    ],
+    "unattributed_share": 0.0,
+    "multiple_consumers_suspected": true,
+    "ip_matches": {
+     "10.0.1.15": {
+      "class": "KNOWN_PRIVATE",
+      "resource_type": "ECS_SERVICE_TASK",
+      "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "workload_class": "ECS_FARGATE",
+      "region": "us-east-1",
+      "scope": "PRIVATE",
+      "vpc_id": "vpc-0pay",
+      "vpc_endpoint_id": null
+     },
+     "10.0.1.27": {
+      "class": "KNOWN_PRIVATE",
+      "resource_type": "ECS_SERVICE_TASK",
+      "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "workload_class": "ECS_FARGATE",
+      "region": "us-east-1",
+      "scope": "PRIVATE",
+      "vpc_id": "vpc-0pay",
+      "vpc_endpoint_id": null
+     },
+     "198.51.100.24": {
+      "class": "PUBLIC_UNMAPPED",
+      "note": "Public IP not owned by a scanned NAT gateway or ENI: likely outside this account (on-premises, CI/SaaS, another cloud or AWS account)."
+     }
+    },
+    "plaintext_findings": []
+   },
+   "recommendation": {
+    "key_id": "AKIA4KSDEMOPAYMNT001",
+    "label": "ACTIVE_DEPENDENCY_OBSERVED",
+    "label_text": "Active dependency observed",
+    "evidence_completeness": 100,
+    "evidence_completeness_notes": [],
+    "reasons": [
+     "8990 matching CloudTrail events in the 180-day window (132 active days, last seen 2026-11-16T13:00:00Z).",
+     "IAM last-used: 2026-11-16T06:00:00Z (s3, us-east-1).",
+     "Key ID referenced in 1 workload configuration location(s)."
+    ],
+    "caveats": [],
+    "key_gaps": [],
+    "coverage_window": {
+     "covered_days": 412,
+     "earliest_log_date": "2025-10-01T06:00:00Z",
+     "management_events": "ALL",
+     "data_events": [
+      "AWS::S3::Object"
+     ]
+    },
+    "recommended_path": "ROLE_MIGRATION",
+    "target_pattern": "ECS_TASK_ROLE",
+    "automation_supported": true,
+    "workload": {
+     "class": "ECS_FARGATE",
+     "confidence": "HIGH",
+     "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api"
+    },
+    "next_steps": [
+     "Generate a ECS_TASK_ROLE migration plan.",
+     "Review the generated least-privilege policy with the owner.",
+     "Approve, deploy, validate, then deactivate the old key as a reversible test."
+    ],
+    "computed_at": "2026-11-17T06:00:00Z"
+   },
+   "coverage": {
+    "account_id": "111122223333",
+    "trails": [
+     {
+      "arn": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+      "name": "org-trail",
+      "home_region": "us-east-1",
+      "multi_region": true,
+      "organization_trail": true,
+      "bucket": "org-cloudtrail-logs-111122223333",
+      "prefix": "",
+      "is_logging": true,
+      "management_events": "ALL",
+      "data_events": [
+       "AWS::S3::Object"
+      ],
+      "latest_delivery_error": null,
+      "log_file_validation": true,
+      "queried": true
+     }
+    ],
+    "multi_region": true,
+    "regions_covered": [
+     "ap-south-1",
+     "eu-west-1",
+     "us-east-1",
+     "us-west-2"
+    ],
+    "regions_missing": [],
+    "management_events": "ALL",
+    "data_events": [
+     "AWS::S3::Object"
+    ],
+    "queryable": true,
+    "earliest_log_date": "2025-10-01T06:00:00Z",
+    "covered_days": 412,
+    "retention_days_configured": 400,
+    "windows_supported": {
+     "30": true,
+     "90": true,
+     "180": true
+    },
+    "gaps": [],
+    "sufficient": true,
+    "assessed_at": "2026-11-17T06:00:00Z"
+   },
+   "plans": [
+    {
+     "plan_id": "a1b2c3d4e5f6",
+     "key_id": "AKIA4KSDEMOPAYMNT001",
+     "key_id_masked": "AKIA...T001",
+     "account_id": "111122223333",
+     "pattern": "ECS_TASK_ROLE",
+     "status": "EXECUTION_STARTED",
+     "created_at": "2026-11-17T06:00:00Z",
+     "requested_by": "priya@example.com",
+     "target": {
+      "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+      "workload_class": "ECS_FARGATE",
+      "health_alarms": [
+       "payments-api-5xx",
+       "payments-api-latency-p99"
+      ],
+      "region": "us-east-1",
+      "cluster": "payments-prod",
+      "service": "payments-api",
+      "short_name": "payments-api",
+      "existing_role_name": null,
+      "existing_role_arn": null
+     }
+    }
+   ],
+   "rotation_policy": null
+  },
+  "AKIA4KSDEMOREPORT002": {
+   "profile": {
+    "key_id": "AKIA4KSDEMOREPORT002",
+    "key_id_masked": "AKIA...T002",
+    "account_id": "111122223333",
+    "user_name": "legacy-reporting",
+    "user_arn": "arn:aws:iam::111122223333:user/legacy-reporting",
+    "user_path": "/",
+    "user_created_at": "2023-01-10T00:00:00Z",
+    "status": "Active",
+    "created_at": "2024-03-12T06:00:00Z",
+    "age_days": 980,
+    "last_used": {
+     "date": "2026-09-30T06:00:00Z",
+     "service": "s3",
+     "region": "us-east-1",
+     "source": "iam:GetAccessKeyLastUsed",
+     "days_since": 48
+    },
+    "never_used": false,
+    "credential_report": null,
+    "access_analyzer": {
+     "available": true,
+     "analyzer_arn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/unused-access",
+     "error": null,
+     "unused_finding": null
+    },
+    "tags": {
+     "CostCenter": "FIN-204"
+    },
+    "owner_hint": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "application_hint": null,
+    "policies": {
+     "attached": [
+      "arn:aws:iam::111122223333:policy/finance-export-assume"
+     ],
+     "inline": [],
+     "groups": [
+      "finance-batch"
+     ],
+     "permissions_boundary": null
+    },
+    "flags": {
+     "is_root": false,
+     "quarantined": false,
+     "password_enabled": false,
+     "mfa_active": false,
+     "second_key_present": false
+    },
+    "present": true,
+    "collected_at": "2026-11-17T06:00:00Z",
+    "label": "LIKELY_DEPENDENCY_OWNER_CONFIRMATION_NEEDED",
+    "recommended_path": "INVESTIGATE_DEPENDENCY",
+    "evidence_completeness": 100,
+    "workload_class": "EC2",
+    "owner": "finance-data"
+   },
+   "usage": {
+    "key_id": "AKIA4KSDEMOREPORT002",
+    "windows": {
+     "30": {
+      "window_days": 30,
+      "window_start": "2026-10-19T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     },
+     "90": {
+      "window_days": 90,
+      "window_start": "2026-08-20T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 10,
+      "error_count": 0,
+      "active_days": 1,
+      "first_seen_day": "2026-09-30",
+      "last_seen": "2026-09-30T22:05:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 6
+       },
+       {
+        "service": "sts.amazonaws.com",
+        "count": 4
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "ListObjects",
+        "count": 6
+       },
+       {
+        "service": "sts.amazonaws.com",
+        "action": "AssumeRole",
+        "count": 4
+       }
+      ],
+      "regions": [
+       {
+        "region": "us-east-1",
+        "count": 10
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "54.210.10.5",
+        "user_agent": "aws-cli/2.13.25 Python/3.11.6 Linux/6.1.61-85.141.amzn2023.x86_64 exe/x86_64.amzn.2023 prompt/off command/s3.cp",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 10,
+        "first_seen": "2026-06-30T22:05:00Z",
+        "last_seen": "2026-09-30T22:05:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-cli/2.13.25 Python/3.11.6 Linux/6.1.61-85.141.amzn2023.x86_64 exe/x86_64.amzn.2023 prompt/off command/s3.cp",
+         "tool": "aws-cli",
+         "tool_version": "2.13.25",
+         "language": "python",
+         "os": "linux",
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 1
+     },
+     "180": {
+      "window_days": 180,
+      "window_start": "2026-05-22T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 20,
+      "error_count": 0,
+      "active_days": 2,
+      "first_seen_day": "2026-06-30",
+      "last_seen": "2026-09-30T22:05:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 12
+       },
+       {
+        "service": "sts.amazonaws.com",
+        "count": 8
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "ListObjects",
+        "count": 12
+       },
+       {
+        "service": "sts.amazonaws.com",
+        "action": "AssumeRole",
+        "count": 8
+       }
+      ],
+      "regions": [
+       {
+        "region": "us-east-1",
+        "count": 20
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "54.210.10.5",
+        "user_agent": "aws-cli/2.13.25 Python/3.11.6 Linux/6.1.61-85.141.amzn2023.x86_64 exe/x86_64.amzn.2023 prompt/off command/s3.cp",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "us-east-1"
+        ],
+        "count": 20,
+        "first_seen": "2026-06-30T22:05:00Z",
+        "last_seen": "2026-09-30T22:05:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-cli/2.13.25 Python/3.11.6 Linux/6.1.61-85.141.amzn2023.x86_64 exe/x86_64.amzn.2023 prompt/off command/s3.cp",
+         "tool": "aws-cli",
+         "tool_version": "2.13.25",
+         "language": "python",
+         "os": "linux",
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 1
+     }
+    },
+    "max_window": 180,
+    "timeline": [
+     {
+      "day": "2026-06-30",
+      "events": 10,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-30",
+      "events": 10,
+      "errors": 0
+     }
+    ],
+    "hour_of_week": [
+     {
+      "dow": 2,
+      "hour": 22,
+      "events": 10
+     },
+     {
+      "dow": 3,
+      "hour": 22,
+      "events": 10
+     }
+    ],
+    "periodicity": {
+     "active_days": 2,
+     "window_days": 180,
+     "pattern": "SPORADIC",
+     "max_gap_days": 92,
+     "weekday_share": 1.0,
+     "month_edge_share": 1.0,
+     "business_hours_utc_share": 0.0,
+     "advice": [
+      "Infrequent use detected. Use the longest available window and check for quarter-end, annual and DR jobs before any retirement step."
+     ]
+    },
+    "computed_at": "2026-11-17T06:00:00Z",
+    "source": "CloudTrail (Athena over S3)"
+   },
+   "sts": {
+    "chains": [
+     {
+      "issuing_api": "AssumeRole",
+      "role_arn": "arn:aws:iam::111122223333:role/finance-export-role",
+      "role_account": "111122223333",
+      "sessions_issued": 8,
+      "last_issued": "2026-09-30T22:05:00Z",
+      "downstream_events": 304,
+      "downstream": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "GetObject",
+        "account": "111122223333",
+        "events": 240
+       },
+       {
+        "service": "athena.amazonaws.com",
+        "action": "StartQueryExecution",
+        "account": "111122223333",
+        "events": 32
+       },
+       {
+        "service": "glue.amazonaws.com",
+        "action": "GetTable",
+        "account": "111122223333",
+        "events": 32
+       }
+      ],
+      "in_scope": true,
+      "link": "PROVEN_BY_SESSION_KEY",
+      "evidence": "sts responseElements.credentials.accessKeyId joined to userIdentity.accessKeyId"
+     }
+    ],
+    "truncated": false
+   },
+   "correlation": {
+    "candidates": [
+     {
+      "workload_class": "EC2",
+      "resource_arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788",
+      "score": 0.25,
+      "signals": [
+       {
+        "type": "NETWORK_SOURCE",
+        "detail": "sourceIPAddress 54.210.10.5 belongs to EC2_INSTANCE eni-0c0ffee",
+        "weight": 0.25
+       }
+      ],
+      "key": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788",
+      "confidence": "LOW"
+     }
+    ],
+    "primary": {
+     "workload_class": "EC2",
+     "resource_arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788",
+     "score": 0.25,
+     "signals": [
+      {
+       "type": "NETWORK_SOURCE",
+       "detail": "sourceIPAddress 54.210.10.5 belongs to EC2_INSTANCE eni-0c0ffee",
+       "weight": 0.25
+      }
+     ],
+     "key": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788",
+     "confidence": "LOW"
+    },
+    "owner": {
+     "value": "finance-data",
+     "source": "workload resource tag 'Owner'",
+     "confidence": "MEDIUM"
+    },
+    "config_refs": [],
+    "unattributed_callers": [],
+    "unattributed_share": 0.0,
+    "multiple_consumers_suspected": false,
+    "ip_matches": {
+     "54.210.10.5": {
+      "class": "KNOWN_PUBLIC",
+      "resource_type": "EC2_INSTANCE",
+      "resource_arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788",
+      "workload_class": "EC2",
+      "eni_id": "eni-0c0ffee",
+      "vpc_id": "vpc-0fin",
+      "region": "us-east-1",
+      "scope": "PUBLIC",
+      "vpc_endpoint_id": null
+     }
+    },
+    "plaintext_findings": []
+   },
+   "recommendation": {
+    "key_id": "AKIA4KSDEMOREPORT002",
+    "label": "LIKELY_DEPENDENCY_OWNER_CONFIRMATION_NEEDED",
+    "label_text": "Likely dependency - owner confirmation needed",
+    "evidence_completeness": 100,
+    "evidence_completeness_notes": [],
+    "reasons": [
+     "20 matching CloudTrail events in the 180-day window (2 active days, last seen 2026-09-30T22:05:00Z).",
+     "IAM last-used: 2026-09-30T06:00:00Z (s3, us-east-1).",
+     "Key mints STS sessions whose downstream activity is linked by session key ID."
+    ],
+    "caveats": [
+     "Infrequent use detected. Use the longest available window and check for quarter-end, annual and DR jobs before any retirement step."
+    ],
+    "key_gaps": [],
+    "coverage_window": {
+     "covered_days": 412,
+     "earliest_log_date": "2025-10-01T06:00:00Z",
+     "management_events": "ALL",
+     "data_events": [
+      "AWS::S3::Object"
+     ]
+    },
+    "recommended_path": "INVESTIGATE_DEPENDENCY",
+    "target_pattern": "EC2_INSTANCE_PROFILE",
+    "automation_supported": false,
+    "workload": {
+     "class": "EC2",
+     "confidence": "LOW",
+     "resource_arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0f1e2d3c4b5a69788"
+    },
+    "next_steps": [
+     "Evidence points to a EC2 workload with low confidence. Confirm the workload and owner before planning.",
+     "Register the confirmed workload so Access Key Migration Assistant can generate a migration plan."
+    ],
+    "computed_at": "2026-11-17T06:00:00Z"
+   },
+   "coverage": {
+    "account_id": "111122223333",
+    "trails": [
+     {
+      "arn": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+      "name": "org-trail",
+      "home_region": "us-east-1",
+      "multi_region": true,
+      "organization_trail": true,
+      "bucket": "org-cloudtrail-logs-111122223333",
+      "prefix": "",
+      "is_logging": true,
+      "management_events": "ALL",
+      "data_events": [
+       "AWS::S3::Object"
+      ],
+      "latest_delivery_error": null,
+      "log_file_validation": true,
+      "queried": true
+     }
+    ],
+    "multi_region": true,
+    "regions_covered": [
+     "ap-south-1",
+     "eu-west-1",
+     "us-east-1",
+     "us-west-2"
+    ],
+    "regions_missing": [],
+    "management_events": "ALL",
+    "data_events": [
+     "AWS::S3::Object"
+    ],
+    "queryable": true,
+    "earliest_log_date": "2025-10-01T06:00:00Z",
+    "covered_days": 412,
+    "retention_days_configured": 400,
+    "windows_supported": {
+     "30": true,
+     "90": true,
+     "180": true
+    },
+    "gaps": [],
+    "sufficient": true,
+    "assessed_at": "2026-11-17T06:00:00Z"
+   },
+   "plans": [],
+   "rotation_policy": null
+  },
+  "AKIA4KSDEMOORPHAN003": {
+   "profile": {
+    "key_id": "AKIA4KSDEMOORPHAN003",
+    "key_id_masked": "AKIA...N003",
+    "account_id": "111122223333",
+    "user_name": "old-migration-tool",
+    "user_arn": "arn:aws:iam::111122223333:user/old-migration-tool",
+    "user_path": "/",
+    "user_created_at": "2023-01-10T00:00:00Z",
+    "status": "Active",
+    "created_at": "2025-03-17T06:00:00Z",
+    "age_days": 610,
+    "last_used": {
+     "date": null,
+     "service": null,
+     "region": null,
+     "source": "iam:GetAccessKeyLastUsed",
+     "days_since": null
+    },
+    "never_used": true,
+    "credential_report": null,
+    "access_analyzer": {
+     "available": true,
+     "analyzer_arn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/unused-access",
+     "error": null,
+     "unused_finding": {
+      "finding_id": "f-0rph4n",
+      "status": "ACTIVE",
+      "last_accessed": null,
+      "analyzer_arn": "arn:aa"
+     }
+    },
+    "tags": {},
+    "owner_hint": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "application_hint": null,
+    "policies": {
+     "attached": [
+      "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+     ],
+     "inline": [],
+     "groups": [],
+     "permissions_boundary": null
+    },
+    "flags": {
+     "is_root": false,
+     "quarantined": false,
+     "password_enabled": false,
+     "mfa_active": false,
+     "second_key_present": false
+    },
+    "present": true,
+    "collected_at": "2026-11-17T06:00:00Z",
+    "label": "LOW_OBSERVED_ACTIVITY_RISK",
+    "recommended_path": "RETIREMENT_CANDIDATE_AFTER_REVIEW",
+    "evidence_completeness": 95,
+    "workload_class": null,
+    "owner": null
+   },
+   "usage": {
+    "key_id": "AKIA4KSDEMOORPHAN003",
+    "windows": {
+     "30": {
+      "window_days": 30,
+      "window_start": "2026-10-19T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     },
+     "90": {
+      "window_days": 90,
+      "window_start": "2026-08-20T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     },
+     "180": {
+      "window_days": 180,
+      "window_start": "2026-05-22T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     }
+    },
+    "max_window": 180,
+    "timeline": [],
+    "hour_of_week": [],
+    "periodicity": {
+     "active_days": 0,
+     "window_days": 180,
+     "pattern": "NONE",
+     "max_gap_days": null,
+     "weekday_share": null,
+     "month_edge_share": null,
+     "business_hours_utc_share": null,
+     "advice": [
+      "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs."
+     ]
+    },
+    "computed_at": "2026-11-17T06:00:00Z",
+    "source": "CloudTrail (Athena over S3)"
+   },
+   "sts": {
+    "chains": [],
+    "truncated": false
+   },
+   "correlation": {
+    "candidates": [],
+    "primary": null,
+    "owner": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "config_refs": [],
+    "unattributed_callers": [],
+    "unattributed_share": 0,
+    "multiple_consumers_suspected": false,
+    "ip_matches": {},
+    "plaintext_findings": []
+   },
+   "recommendation": {
+    "key_id": "AKIA4KSDEMOORPHAN003",
+    "label": "LOW_OBSERVED_ACTIVITY_RISK",
+    "label_text": "Low observed activity risk",
+    "evidence_completeness": 95,
+    "evidence_completeness_notes": [
+     "No owner metadata."
+    ],
+    "reasons": [
+     "IAM reports no recorded use of this key."
+    ],
+    "caveats": [
+     "No observed usage in the covered window (412 days of logs). This is not proof that no system depends on the key.",
+     "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs."
+    ],
+    "key_gaps": [],
+    "coverage_window": {
+     "covered_days": 412,
+     "earliest_log_date": "2025-10-01T06:00:00Z",
+     "management_events": "ALL",
+     "data_events": [
+      "AWS::S3::Object"
+     ]
+    },
+    "recommended_path": "RETIREMENT_CANDIDATE_AFTER_REVIEW",
+    "target_pattern": null,
+    "automation_supported": false,
+    "workload": {
+     "class": null,
+     "confidence": null,
+     "resource_arn": null
+    },
+    "next_steps": [
+     "Confirm with the owner that no infrequent job depends on the key.",
+     "Deactivate as a reversible test, observe for the agreed window, then delete with approval."
+    ],
+    "computed_at": "2026-11-17T06:00:00Z"
+   },
+   "coverage": {
+    "account_id": "111122223333",
+    "trails": [
+     {
+      "arn": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+      "name": "org-trail",
+      "home_region": "us-east-1",
+      "multi_region": true,
+      "organization_trail": true,
+      "bucket": "org-cloudtrail-logs-111122223333",
+      "prefix": "",
+      "is_logging": true,
+      "management_events": "ALL",
+      "data_events": [
+       "AWS::S3::Object"
+      ],
+      "latest_delivery_error": null,
+      "log_file_validation": true,
+      "queried": true
+     }
+    ],
+    "multi_region": true,
+    "regions_covered": [
+     "ap-south-1",
+     "eu-west-1",
+     "us-east-1",
+     "us-west-2"
+    ],
+    "regions_missing": [],
+    "management_events": "ALL",
+    "data_events": [
+     "AWS::S3::Object"
+    ],
+    "queryable": true,
+    "earliest_log_date": "2025-10-01T06:00:00Z",
+    "covered_days": 412,
+    "retention_days_configured": 400,
+    "windows_supported": {
+     "30": true,
+     "90": true,
+     "180": true
+    },
+    "gaps": [],
+    "sufficient": true,
+    "assessed_at": "2026-11-17T06:00:00Z"
+   },
+   "plans": [],
+   "rotation_policy": null
+  },
+  "AKIA4KSDEMOVENDOR004": {
+   "profile": {
+    "key_id": "AKIA4KSDEMOVENDOR004",
+    "key_id_masked": "AKIA...R004",
+    "account_id": "111122223333",
+    "user_name": "vendor-sync-integration",
+    "user_arn": "arn:aws:iam::111122223333:user/vendor-sync-integration",
+    "user_path": "/",
+    "user_created_at": "2023-01-10T00:00:00Z",
+    "status": "Active",
+    "created_at": "2026-01-21T06:00:00Z",
+    "age_days": 300,
+    "last_used": {
+     "date": "2026-11-17T06:00:00Z",
+     "service": "s3",
+     "region": "eu-west-1",
+     "source": "iam:GetAccessKeyLastUsed",
+     "days_since": 0
+    },
+    "never_used": false,
+    "credential_report": null,
+    "access_analyzer": {
+     "available": true,
+     "analyzer_arn": "arn:aws:access-analyzer:us-east-1:111122223333:analyzer/unused-access",
+     "error": null,
+     "unused_finding": null
+    },
+    "tags": {
+     "Owner": "integrations-team",
+     "Vendor": "AcmeSync"
+    },
+    "owner_hint": {
+     "value": "integrations-team",
+     "source": "IAM user tag 'Owner'",
+     "confidence": "MEDIUM"
+    },
+    "application_hint": null,
+    "policies": {
+     "attached": [],
+     "inline": [
+      "vendor-bucket-write"
+     ],
+     "groups": [],
+     "permissions_boundary": null
+    },
+    "flags": {
+     "is_root": false,
+     "quarantined": false,
+     "password_enabled": false,
+     "mfa_active": false,
+     "second_key_present": false
+    },
+    "present": true,
+    "collected_at": "2026-11-17T06:00:00Z",
+    "label": "ACTIVE_DEPENDENCY_OBSERVED",
+    "recommended_path": "MANAGED_ROTATION",
+    "evidence_completeness": 100,
+    "workload_class": "EXTERNAL",
+    "owner": "integrations-team"
+   },
+   "usage": {
+    "key_id": "AKIA4KSDEMOVENDOR004",
+    "windows": {
+     "30": {
+      "window_days": 30,
+      "window_start": "2026-10-19T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 810,
+      "error_count": 0,
+      "active_days": 29,
+      "first_seen_day": "2026-10-19",
+      "last_seen": "2026-11-16T18:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 631
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "count": 179
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 631
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "action": "GenerateDataKey",
+        "count": 179
+       }
+      ],
+      "regions": [
+       {
+        "region": "eu-west-1",
+        "count": 810
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "192.0.2.10",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 414,
+        "first_seen": "2026-05-21T05:00:00Z",
+        "last_seen": "2026-11-16T15:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "192.0.2.11",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 396,
+        "first_seen": "2026-05-21T03:00:00Z",
+        "last_seen": "2026-11-16T18:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 2
+     },
+     "90": {
+      "window_days": 90,
+      "window_start": "2026-08-20T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 2486,
+      "error_count": 0,
+      "active_days": 89,
+      "first_seen_day": "2026-08-20",
+      "last_seen": "2026-11-16T18:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 1941
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "count": 545
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 1941
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "action": "GenerateDataKey",
+        "count": 545
+       }
+      ],
+      "regions": [
+       {
+        "region": "eu-west-1",
+        "count": 2486
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "192.0.2.11",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 1248,
+        "first_seen": "2026-05-21T03:00:00Z",
+        "last_seen": "2026-11-16T18:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "192.0.2.10",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 1238,
+        "first_seen": "2026-05-21T05:00:00Z",
+        "last_seen": "2026-11-16T15:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 2
+     },
+     "180": {
+      "window_days": 180,
+      "window_start": "2026-05-22T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 5021,
+      "error_count": 0,
+      "active_days": 179,
+      "first_seen_day": "2026-05-22",
+      "last_seen": "2026-11-16T18:00:00Z",
+      "services": [
+       {
+        "service": "s3.amazonaws.com",
+        "count": 3926
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "count": 1095
+       }
+      ],
+      "actions": [
+       {
+        "service": "s3.amazonaws.com",
+        "action": "PutObject",
+        "count": 3926
+       },
+       {
+        "service": "kms.amazonaws.com",
+        "action": "GenerateDataKey",
+        "count": 1095
+       }
+      ],
+      "regions": [
+       {
+        "region": "eu-west-1",
+        "count": 5021
+       }
+      ],
+      "callers": [
+       {
+        "source_ip": "192.0.2.11",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 2512,
+        "first_seen": "2026-05-21T03:00:00Z",
+        "last_seen": "2026-11-16T18:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       },
+       {
+        "source_ip": "192.0.2.10",
+        "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+        "vpc_endpoint_id": null,
+        "regions": [
+         "eu-west-1"
+        ],
+        "count": 2509,
+        "first_seen": "2026-05-21T05:00:00Z",
+        "last_seen": "2026-11-16T15:00:00Z",
+        "commands": [],
+        "ua": {
+         "raw": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+         "tool": "aws-sdk-go",
+         "tool_version": "1.50.10",
+         "language": null,
+         "os": null,
+         "exec_env": null,
+         "workload_class": null,
+         "kind": "SDK_OR_CLI"
+        }
+       }
+      ],
+      "distinct_callers": 2
+     }
+    },
+    "max_window": 180,
+    "timeline": [
+     {
+      "day": "2026-05-21",
+      "events": 35,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-22",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-23",
+      "events": 22,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-24",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-25",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-26",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-27",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-28",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-29",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-30",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-05-31",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-01",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-02",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-03",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-04",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-05",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-06",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-07",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-08",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-09",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-10",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-11",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-12",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-13",
+      "events": 20,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-14",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-15",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-16",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-17",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-18",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-19",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-20",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-21",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-22",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-23",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-24",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-25",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-26",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-27",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-28",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-29",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-06-30",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-01",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-02",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-03",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-04",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-05",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-06",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-07",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-08",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-09",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-10",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-11",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-12",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-13",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-14",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-15",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-16",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-17",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-18",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-19",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-20",
+      "events": 24,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-21",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-22",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-23",
+      "events": 34,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-24",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-25",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-26",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-27",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-28",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-29",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-30",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-07-31",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-01",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-02",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-03",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-04",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-05",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-06",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-07",
+      "events": 21,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-08",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-09",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-10",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-11",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-12",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-13",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-14",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-15",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-16",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-17",
+      "events": 35,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-18",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-19",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-20",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-21",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-22",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-23",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-24",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-25",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-26",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-27",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-28",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-29",
+      "events": 24,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-30",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-08-31",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-01",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-02",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-03",
+      "events": 22,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-04",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-05",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-06",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-07",
+      "events": 24,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-08",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-09",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-10",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-11",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-12",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-13",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-14",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-15",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-16",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-17",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-18",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-19",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-20",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-21",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-22",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-23",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-24",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-25",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-26",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-27",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-28",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-29",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-09-30",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-01",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-02",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-03",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-04",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-05",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-06",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-07",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-08",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-09",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-10",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-11",
+      "events": 33,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-12",
+      "events": 24,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-13",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-14",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-15",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-16",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-17",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-18",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-19",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-20",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-21",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-22",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-23",
+      "events": 36,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-24",
+      "events": 31,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-25",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-26",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-27",
+      "events": 35,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-28",
+      "events": 30,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-29",
+      "events": 27,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-30",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-10-31",
+      "events": 26,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-01",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-02",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-03",
+      "events": 21,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-04",
+      "events": 29,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-05",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-06",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-07",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-08",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-09",
+      "events": 23,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-10",
+      "events": 22,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-11",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-12",
+      "events": 32,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-13",
+      "events": 28,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-14",
+      "events": 25,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-15",
+      "events": 22,
+      "errors": 0
+     },
+     {
+      "day": "2026-11-16",
+      "events": 27,
+      "errors": 0
+     }
+    ],
+    "hour_of_week": [
+     {
+      "dow": 1,
+      "hour": 0,
+      "events": 23
+     },
+     {
+      "dow": 1,
+      "hour": 1,
+      "events": 28
+     },
+     {
+      "dow": 1,
+      "hour": 2,
+      "events": 38
+     },
+     {
+      "dow": 1,
+      "hour": 3,
+      "events": 8
+     },
+     {
+      "dow": 1,
+      "hour": 4,
+      "events": 57
+     },
+     {
+      "dow": 1,
+      "hour": 5,
+      "events": 3
+     },
+     {
+      "dow": 1,
+      "hour": 6,
+      "events": 36
+     },
+     {
+      "dow": 1,
+      "hour": 7,
+      "events": 26
+     },
+     {
+      "dow": 1,
+      "hour": 8,
+      "events": 28
+     },
+     {
+      "dow": 1,
+      "hour": 9,
+      "events": 74
+     },
+     {
+      "dow": 1,
+      "hour": 10,
+      "events": 7
+     },
+     {
+      "dow": 1,
+      "hour": 11,
+      "events": 11
+     },
+     {
+      "dow": 1,
+      "hour": 12,
+      "events": 45
+     },
+     {
+      "dow": 1,
+      "hour": 13,
+      "events": 29
+     },
+     {
+      "dow": 1,
+      "hour": 14,
+      "events": 10
+     },
+     {
+      "dow": 1,
+      "hour": 15,
+      "events": 58
+     },
+     {
+      "dow": 1,
+      "hour": 16,
+      "events": 28
+     },
+     {
+      "dow": 1,
+      "hour": 17,
+      "events": 42
+     },
+     {
+      "dow": 1,
+      "hour": 18,
+      "events": 63
+     },
+     {
+      "dow": 1,
+      "hour": 19,
+      "events": 15
+     },
+     {
+      "dow": 1,
+      "hour": 20,
+      "events": 16
+     },
+     {
+      "dow": 1,
+      "hour": 21,
+      "events": 12
+     },
+     {
+      "dow": 1,
+      "hour": 22,
+      "events": 23
+     },
+     {
+      "dow": 1,
+      "hour": 23,
+      "events": 35
+     },
+     {
+      "dow": 2,
+      "hour": 0,
+      "events": 33
+     },
+     {
+      "dow": 2,
+      "hour": 1,
+      "events": 24
+     },
+     {
+      "dow": 2,
+      "hour": 2,
+      "events": 15
+     },
+     {
+      "dow": 2,
+      "hour": 3,
+      "events": 17
+     },
+     {
+      "dow": 2,
+      "hour": 4,
+      "events": 25
+     },
+     {
+      "dow": 2,
+      "hour": 5,
+      "events": 16
+     },
+     {
+      "dow": 2,
+      "hour": 6,
+      "events": 25
+     },
+     {
+      "dow": 2,
+      "hour": 7,
+      "events": 37
+     },
+     {
+      "dow": 2,
+      "hour": 8,
+      "events": 51
+     },
+     {
+      "dow": 2,
+      "hour": 9,
+      "events": 51
+     },
+     {
+      "dow": 2,
+      "hour": 10,
+      "events": 32
+     },
+     {
+      "dow": 2,
+      "hour": 11,
+      "events": 4
+     },
+     {
+      "dow": 2,
+      "hour": 12,
+      "events": 27
+     },
+     {
+      "dow": 2,
+      "hour": 13,
+      "events": 58
+     },
+     {
+      "dow": 2,
+      "hour": 14,
+      "events": 21
+     },
+     {
+      "dow": 2,
+      "hour": 15,
+      "events": 35
+     },
+     {
+      "dow": 2,
+      "hour": 16,
+      "events": 27
+     },
+     {
+      "dow": 2,
+      "hour": 17,
+      "events": 53
+     },
+     {
+      "dow": 2,
+      "hour": 18,
+      "events": 20
+     },
+     {
+      "dow": 2,
+      "hour": 19,
+      "events": 30
+     },
+     {
+      "dow": 2,
+      "hour": 20,
+      "events": 3
+     },
+     {
+      "dow": 2,
+      "hour": 21,
+      "events": 34
+     },
+     {
+      "dow": 2,
+      "hour": 22,
+      "events": 15
+     },
+     {
+      "dow": 2,
+      "hour": 23,
+      "events": 29
+     },
+     {
+      "dow": 3,
+      "hour": 0,
+      "events": 48
+     },
+     {
+      "dow": 3,
+      "hour": 1,
+      "events": 23
+     },
+     {
+      "dow": 3,
+      "hour": 2,
+      "events": 35
+     },
+     {
+      "dow": 3,
+      "hour": 3,
+      "events": 27
+     },
+     {
+      "dow": 3,
+      "hour": 4,
+      "events": 16
+     },
+     {
+      "dow": 3,
+      "hour": 5,
+      "events": 23
+     },
+     {
+      "dow": 3,
+      "hour": 6,
+      "events": 39
+     },
+     {
+      "dow": 3,
+      "hour": 7,
+      "events": 22
+     },
+     {
+      "dow": 3,
+      "hour": 8,
+      "events": 20
+     },
+     {
+      "dow": 3,
+      "hour": 9,
+      "events": 39
+     },
+     {
+      "dow": 3,
+      "hour": 10,
+      "events": 39
+     },
+     {
+      "dow": 3,
+      "hour": 11,
+      "events": 17
+     },
+     {
+      "dow": 3,
+      "hour": 12,
+      "events": 25
+     },
+     {
+      "dow": 3,
+      "hour": 13,
+      "events": 16
+     },
+     {
+      "dow": 3,
+      "hour": 14,
+      "events": 53
+     },
+     {
+      "dow": 3,
+      "hour": 15,
+      "events": 60
+     },
+     {
+      "dow": 3,
+      "hour": 16,
+      "events": 3
+     },
+     {
+      "dow": 3,
+      "hour": 17,
+      "events": 19
+     },
+     {
+      "dow": 3,
+      "hour": 18,
+      "events": 65
+     },
+     {
+      "dow": 3,
+      "hour": 19,
+      "events": 8
+     },
+     {
+      "dow": 3,
+      "hour": 20,
+      "events": 24
+     },
+     {
+      "dow": 3,
+      "hour": 21,
+      "events": 34
+     },
+     {
+      "dow": 3,
+      "hour": 22,
+      "events": 5
+     },
+     {
+      "dow": 3,
+      "hour": 23,
+      "events": 50
+     },
+     {
+      "dow": 4,
+      "hour": 0,
+      "events": 7
+     },
+     {
+      "dow": 4,
+      "hour": 1,
+      "events": 51
+     },
+     {
+      "dow": 4,
+      "hour": 2,
+      "events": 31
+     },
+     {
+      "dow": 4,
+      "hour": 3,
+      "events": 36
+     },
+     {
+      "dow": 4,
+      "hour": 4,
+      "events": 31
+     },
+     {
+      "dow": 4,
+      "hour": 5,
+      "events": 28
+     },
+     {
+      "dow": 4,
+      "hour": 6,
+      "events": 31
+     },
+     {
+      "dow": 4,
+      "hour": 7,
+      "events": 11
+     },
+     {
+      "dow": 4,
+      "hour": 8,
+      "events": 75
+     },
+     {
+      "dow": 4,
+      "hour": 9,
+      "events": 25
+     },
+     {
+      "dow": 4,
+      "hour": 10,
+      "events": 24
+     },
+     {
+      "dow": 4,
+      "hour": 11,
+      "events": 25
+     },
+     {
+      "dow": 4,
+      "hour": 12,
+      "events": 47
+     },
+     {
+      "dow": 4,
+      "hour": 13,
+      "events": 14
+     },
+     {
+      "dow": 4,
+      "hour": 14,
+      "events": 28
+     },
+     {
+      "dow": 4,
+      "hour": 15,
+      "events": 28
+     },
+     {
+      "dow": 4,
+      "hour": 16,
+      "events": 30
+     },
+     {
+      "dow": 4,
+      "hour": 17,
+      "events": 43
+     },
+     {
+      "dow": 4,
+      "hour": 18,
+      "events": 26
+     },
+     {
+      "dow": 4,
+      "hour": 19,
+      "events": 33
+     },
+     {
+      "dow": 4,
+      "hour": 20,
+      "events": 23
+     },
+     {
+      "dow": 4,
+      "hour": 21,
+      "events": 27
+     },
+     {
+      "dow": 4,
+      "hour": 22,
+      "events": 12
+     },
+     {
+      "dow": 4,
+      "hour": 23,
+      "events": 61
+     },
+     {
+      "dow": 5,
+      "hour": 0,
+      "events": 38
+     },
+     {
+      "dow": 5,
+      "hour": 1,
+      "events": 11
+     },
+     {
+      "dow": 5,
+      "hour": 2,
+      "events": 24
+     },
+     {
+      "dow": 5,
+      "hour": 3,
+      "events": 53
+     },
+     {
+      "dow": 5,
+      "hour": 4,
+      "events": 29
+     },
+     {
+      "dow": 5,
+      "hour": 5,
+      "events": 21
+     },
+     {
+      "dow": 5,
+      "hour": 6,
+      "events": 10
+     },
+     {
+      "dow": 5,
+      "hour": 7,
+      "events": 51
+     },
+     {
+      "dow": 5,
+      "hour": 8,
+      "events": 38
+     },
+     {
+      "dow": 5,
+      "hour": 9,
+      "events": 38
+     },
+     {
+      "dow": 5,
+      "hour": 10,
+      "events": 31
+     },
+     {
+      "dow": 5,
+      "hour": 11,
+      "events": 23
+     },
+     {
+      "dow": 5,
+      "hour": 12,
+      "events": 11
+     },
+     {
+      "dow": 5,
+      "hour": 13,
+      "events": 14
+     },
+     {
+      "dow": 5,
+      "hour": 14,
+      "events": 35
+     },
+     {
+      "dow": 5,
+      "hour": 15,
+      "events": 8
+     },
+     {
+      "dow": 5,
+      "hour": 16,
+      "events": 22
+     },
+     {
+      "dow": 5,
+      "hour": 17,
+      "events": 54
+     },
+     {
+      "dow": 5,
+      "hour": 18,
+      "events": 21
+     },
+     {
+      "dow": 5,
+      "hour": 19,
+      "events": 32
+     },
+     {
+      "dow": 5,
+      "hour": 20,
+      "events": 50
+     },
+     {
+      "dow": 5,
+      "hour": 21,
+      "events": 90
+     },
+     {
+      "dow": 5,
+      "hour": 22,
+      "events": 13
+     },
+     {
+      "dow": 5,
+      "hour": 23,
+      "events": 26
+     },
+     {
+      "dow": 6,
+      "hour": 0,
+      "events": 31
+     },
+     {
+      "dow": 6,
+      "hour": 1,
+      "events": 25
+     },
+     {
+      "dow": 6,
+      "hour": 2,
+      "events": 53
+     },
+     {
+      "dow": 6,
+      "hour": 3,
+      "events": 25
+     },
+     {
+      "dow": 6,
+      "hour": 4,
+      "events": 23
+     },
+     {
+      "dow": 6,
+      "hour": 5,
+      "events": 6
+     },
+     {
+      "dow": 6,
+      "hour": 6,
+      "events": 3
+     },
+     {
+      "dow": 6,
+      "hour": 7,
+      "events": 94
+     },
+     {
+      "dow": 6,
+      "hour": 8,
+      "events": 40
+     },
+     {
+      "dow": 6,
+      "hour": 9,
+      "events": 84
+     },
+     {
+      "dow": 6,
+      "hour": 10,
+      "events": 31
+     },
+     {
+      "dow": 6,
+      "hour": 11,
+      "events": 36
+     },
+     {
+      "dow": 6,
+      "hour": 12,
+      "events": 26
+     },
+     {
+      "dow": 6,
+      "hour": 13,
+      "events": 22
+     },
+     {
+      "dow": 6,
+      "hour": 14,
+      "events": 12
+     },
+     {
+      "dow": 6,
+      "hour": 15,
+      "events": 49
+     },
+     {
+      "dow": 6,
+      "hour": 16,
+      "events": 25
+     },
+     {
+      "dow": 6,
+      "hour": 17,
+      "events": 18
+     },
+     {
+      "dow": 6,
+      "hour": 18,
+      "events": 20
+     },
+     {
+      "dow": 6,
+      "hour": 19,
+      "events": 34
+     },
+     {
+      "dow": 6,
+      "hour": 20,
+      "events": 31
+     },
+     {
+      "dow": 6,
+      "hour": 21,
+      "events": 11
+     },
+     {
+      "dow": 6,
+      "hour": 22,
+      "events": 9
+     },
+     {
+      "dow": 6,
+      "hour": 23,
+      "events": 11
+     },
+     {
+      "dow": 7,
+      "hour": 0,
+      "events": 21
+     },
+     {
+      "dow": 7,
+      "hour": 1,
+      "events": 29
+     },
+     {
+      "dow": 7,
+      "hour": 2,
+      "events": 74
+     },
+     {
+      "dow": 7,
+      "hour": 3,
+      "events": 51
+     },
+     {
+      "dow": 7,
+      "hour": 4,
+      "events": 31
+     },
+     {
+      "dow": 7,
+      "hour": 5,
+      "events": 11
+     },
+     {
+      "dow": 7,
+      "hour": 6,
+      "events": 19
+     },
+     {
+      "dow": 7,
+      "hour": 7,
+      "events": 25
+     },
+     {
+      "dow": 7,
+      "hour": 8,
+      "events": 35
+     },
+     {
+      "dow": 7,
+      "hour": 9,
+      "events": 50
+     },
+     {
+      "dow": 7,
+      "hour": 10,
+      "events": 44
+     },
+     {
+      "dow": 7,
+      "hour": 11,
+      "events": 17
+     },
+     {
+      "dow": 7,
+      "hour": 12,
+      "events": 52
+     },
+     {
+      "dow": 7,
+      "hour": 13,
+      "events": 37
+     },
+     {
+      "dow": 7,
+      "hour": 14,
+      "events": 14
+     },
+     {
+      "dow": 7,
+      "hour": 15,
+      "events": 16
+     },
+     {
+      "dow": 7,
+      "hour": 16,
+      "events": 25
+     },
+     {
+      "dow": 7,
+      "hour": 17,
+      "events": 11
+     },
+     {
+      "dow": 7,
+      "hour": 18,
+      "events": 35
+     },
+     {
+      "dow": 7,
+      "hour": 19,
+      "events": 23
+     },
+     {
+      "dow": 7,
+      "hour": 20,
+      "events": 4
+     },
+     {
+      "dow": 7,
+      "hour": 21,
+      "events": 51
+     },
+     {
+      "dow": 7,
+      "hour": 22,
+      "events": 40
+     },
+     {
+      "dow": 7,
+      "hour": 23,
+      "events": 25
+     }
+    ],
+    "periodicity": {
+     "active_days": 180,
+     "window_days": 180,
+     "pattern": "CONTINUOUS",
+     "max_gap_days": 1,
+     "weekday_share": 0.71,
+     "month_edge_share": 0.22,
+     "business_hours_utc_share": 0.53,
+     "advice": []
+    },
+    "computed_at": "2026-11-17T06:00:00Z",
+    "source": "CloudTrail (Athena over S3)"
+   },
+   "sts": {
+    "chains": [],
+    "truncated": false
+   },
+   "correlation": {
+    "candidates": [
+     {
+      "workload_class": "EXTERNAL",
+      "resource_arn": null,
+      "score": 0.38,
+      "signals": [
+       {
+        "type": "PUBLIC_SOURCE_IP",
+        "detail": "Public IP 192.0.2.11 not owned by this account (aws-sdk-go)",
+        "weight": 0.19
+       },
+       {
+        "type": "PUBLIC_SOURCE_IP",
+        "detail": "Public IP 192.0.2.10 not owned by this account (aws-sdk-go)",
+        "weight": 0.19
+       }
+      ],
+      "key": "class:EXTERNAL",
+      "confidence": "LOW"
+     }
+    ],
+    "primary": {
+     "workload_class": "EXTERNAL",
+     "resource_arn": null,
+     "score": 0.38,
+     "signals": [
+      {
+       "type": "PUBLIC_SOURCE_IP",
+       "detail": "Public IP 192.0.2.11 not owned by this account (aws-sdk-go)",
+       "weight": 0.19
+      },
+      {
+       "type": "PUBLIC_SOURCE_IP",
+       "detail": "Public IP 192.0.2.10 not owned by this account (aws-sdk-go)",
+       "weight": 0.19
+      }
+     ],
+     "key": "class:EXTERNAL",
+     "confidence": "LOW"
+    },
+    "owner": {
+     "value": "integrations-team",
+     "source": "IAM user tag 'Owner'",
+     "confidence": "MEDIUM"
+    },
+    "config_refs": [],
+    "unattributed_callers": [
+     {
+      "source_ip": "192.0.2.11",
+      "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+      "count": 2512
+     },
+     {
+      "source_ip": "192.0.2.10",
+      "user_agent": "aws-sdk-go/1.50.10 (go1.21.5; linux; amd64)",
+      "count": 2509
+     }
+    ],
+    "unattributed_share": 1.0,
+    "multiple_consumers_suspected": true,
+    "ip_matches": {
+     "192.0.2.11": {
+      "class": "PUBLIC_UNMAPPED",
+      "note": "Public IP not owned by a scanned NAT gateway or ENI: likely outside this account (on-premises, CI/SaaS, another cloud or AWS account)."
+     },
+     "192.0.2.10": {
+      "class": "PUBLIC_UNMAPPED",
+      "note": "Public IP not owned by a scanned NAT gateway or ENI: likely outside this account (on-premises, CI/SaaS, another cloud or AWS account)."
+     }
+    },
+    "plaintext_findings": []
+   },
+   "recommendation": {
+    "key_id": "AKIA4KSDEMOVENDOR004",
+    "label": "ACTIVE_DEPENDENCY_OBSERVED",
+    "label_text": "Active dependency observed",
+    "evidence_completeness": 100,
+    "evidence_completeness_notes": [],
+    "reasons": [
+     "5021 matching CloudTrail events in the 180-day window (179 active days, last seen 2026-11-16T18:00:00Z).",
+     "IAM last-used: 2026-11-17T06:00:00Z (s3, eu-west-1)."
+    ],
+    "caveats": [],
+    "key_gaps": [],
+    "coverage_window": {
+     "covered_days": 412,
+     "earliest_log_date": "2025-10-01T06:00:00Z",
+     "management_events": "ALL",
+     "data_events": [
+      "AWS::S3::Object"
+     ]
+    },
+    "recommended_path": "MANAGED_ROTATION",
+    "target_pattern": "IAM_ROLES_ANYWHERE_OR_FEDERATION",
+    "automation_supported": false,
+    "workload": {
+     "class": "EXTERNAL",
+     "confidence": "LOW",
+     "resource_arn": null
+    },
+    "next_steps": [
+     "The key appears to be used outside AWS compute. Plan OIDC federation or IAM Roles Anywhere.",
+     "Until then, configure consumer-aware managed rotation if the consumer reads from Secrets Manager."
+    ],
+    "computed_at": "2026-11-17T06:00:00Z"
+   },
+   "coverage": {
+    "account_id": "111122223333",
+    "trails": [
+     {
+      "arn": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+      "name": "org-trail",
+      "home_region": "us-east-1",
+      "multi_region": true,
+      "organization_trail": true,
+      "bucket": "org-cloudtrail-logs-111122223333",
+      "prefix": "",
+      "is_logging": true,
+      "management_events": "ALL",
+      "data_events": [
+       "AWS::S3::Object"
+      ],
+      "latest_delivery_error": null,
+      "log_file_validation": true,
+      "queried": true
+     }
+    ],
+    "multi_region": true,
+    "regions_covered": [
+     "ap-south-1",
+     "eu-west-1",
+     "us-east-1",
+     "us-west-2"
+    ],
+    "regions_missing": [],
+    "management_events": "ALL",
+    "data_events": [
+     "AWS::S3::Object"
+    ],
+    "queryable": true,
+    "earliest_log_date": "2025-10-01T06:00:00Z",
+    "covered_days": 412,
+    "retention_days_configured": 400,
+    "windows_supported": {
+     "30": true,
+     "90": true,
+     "180": true
+    },
+    "gaps": [],
+    "sufficient": true,
+    "assessed_at": "2026-11-17T06:00:00Z"
+   },
+   "plans": [],
+   "rotation_policy": null
+  },
+  "AKIA4KSDEMOLEGACY005": {
+   "profile": {
+    "key_id": "AKIA4KSDEMOLEGACY005",
+    "key_id_masked": "AKIA...Y005",
+    "account_id": "444455556666",
+    "user_name": "ci-deployer",
+    "user_arn": "arn:aws:iam::444455556666:user/ci-deployer",
+    "user_path": "/",
+    "user_created_at": "2023-01-10T00:00:00Z",
+    "status": "Active",
+    "created_at": "2023-08-05T06:00:00Z",
+    "age_days": 1200,
+    "last_used": {
+     "date": "2026-05-01T06:00:00Z",
+     "service": "cloudformation",
+     "region": "us-east-1",
+     "source": "iam:GetAccessKeyLastUsed",
+     "days_since": 200
+    },
+    "never_used": false,
+    "credential_report": null,
+    "access_analyzer": {
+     "available": false,
+     "analyzer_arn": null,
+     "error": null,
+     "unused_finding": null
+    },
+    "tags": {},
+    "owner_hint": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "application_hint": null,
+    "policies": {
+     "attached": [
+      "arn:aws:iam::aws:policy/AdministratorAccess"
+     ],
+     "inline": [],
+     "groups": [],
+     "permissions_boundary": null
+    },
+    "flags": {
+     "is_root": false,
+     "quarantined": false,
+     "password_enabled": false,
+     "mfa_active": false,
+     "second_key_present": false
+    },
+    "present": true,
+    "collected_at": "2026-11-17T06:00:00Z",
+    "label": "INSUFFICIENT_TELEMETRY",
+    "recommended_path": "INVESTIGATE_DEPENDENCY",
+    "evidence_completeness": 0,
+    "workload_class": null,
+    "owner": null
+   },
+   "usage": {
+    "key_id": "AKIA4KSDEMOLEGACY005",
+    "windows": {
+     "30": {
+      "window_days": 30,
+      "window_start": "2026-10-19T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     },
+     "90": {
+      "window_days": 90,
+      "window_start": "2026-08-20T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     },
+     "180": {
+      "window_days": 180,
+      "window_start": "2026-05-22T00:00:00Z",
+      "window_end": "2026-11-17T06:00:00Z",
+      "event_count": 0,
+      "error_count": 0,
+      "active_days": 0,
+      "first_seen_day": null,
+      "last_seen": null,
+      "services": [],
+      "actions": [],
+      "regions": [],
+      "callers": [],
+      "distinct_callers": 0
+     }
+    },
+    "max_window": 180,
+    "timeline": [],
+    "hour_of_week": [],
+    "periodicity": {
+     "active_days": 0,
+     "window_days": 180,
+     "pattern": "NONE",
+     "max_gap_days": null,
+     "weekday_share": null,
+     "month_edge_share": null,
+     "business_hours_utc_share": null,
+     "advice": [
+      "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs."
+     ]
+    },
+    "computed_at": "2026-11-17T06:00:00Z",
+    "source": "CloudTrail (Athena over S3)"
+   },
+   "sts": {
+    "chains": [],
+    "truncated": false
+   },
+   "correlation": {
+    "candidates": [],
+    "primary": null,
+    "owner": {
+     "value": null,
+     "source": null,
+     "confidence": "UNKNOWN"
+    },
+    "config_refs": [],
+    "unattributed_callers": [],
+    "unattributed_share": 0,
+    "multiple_consumers_suspected": false,
+    "ip_matches": {},
+    "plaintext_findings": []
+   },
+   "recommendation": {
+    "key_id": "AKIA4KSDEMOLEGACY005",
+    "label": "INSUFFICIENT_TELEMETRY",
+    "label_text": "Insufficient telemetry",
+    "evidence_completeness": 0,
+    "evidence_completeness_notes": [
+     "CloudTrail activity for this account is not queryable.",
+     "Some in-scope Regions are not covered by a trail.",
+     "Read management events are missing.",
+     "Data events are not logged (S3 object / Lambda invoke activity is invisible).",
+     "Logs cover 45 of 180 days.",
+     "No IAM Access Analyzer unused-access analyzer found.",
+     "No owner metadata."
+    ],
+    "reasons": [
+     "IAM last-used: 2026-05-01T06:00:00Z (cloudformation, us-east-1)."
+    ],
+    "caveats": [
+     "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs."
+    ],
+    "key_gaps": [],
+    "coverage_window": {
+     "covered_days": 45,
+     "earliest_log_date": "2026-10-03T06:00:00Z",
+     "management_events": "WRITE_ONLY",
+     "data_events": []
+    },
+    "recommended_path": "INVESTIGATE_DEPENDENCY",
+    "target_pattern": null,
+    "automation_supported": false,
+    "workload": {
+     "class": null,
+     "confidence": null,
+     "resource_arn": null
+    },
+    "next_steps": [
+     "No workload could be identified with enough confidence. Ask the owner or check CMDB, repositories and pipelines.",
+     "Register the confirmed workload so Access Key Migration Assistant can generate a migration plan."
+    ],
+    "computed_at": "2026-11-17T06:00:00Z"
+   },
+   "coverage": {
+    "account_id": "444455556666",
+    "trails": [
+     {
+      "arn": "arn:aws:cloudtrail:us-east-1:444455556666:trail/legacy",
+      "name": "legacy",
+      "home_region": "us-east-1",
+      "multi_region": false,
+      "organization_trail": false,
+      "bucket": "legacy-trail-bucket",
+      "prefix": "",
+      "is_logging": true,
+      "management_events": "WRITE_ONLY",
+      "data_events": [],
+      "latest_delivery_error": null,
+      "log_file_validation": false,
+      "queried": false
+     }
+    ],
+    "multi_region": false,
+    "regions_covered": [
+     "us-east-1"
+    ],
+    "regions_missing": [
+     "ap-south-1",
+     "eu-west-1",
+     "us-west-2"
+    ],
+    "management_events": "WRITE_ONLY",
+    "data_events": [],
+    "queryable": false,
+    "earliest_log_date": "2026-10-03T06:00:00Z",
+    "covered_days": 45,
+    "retention_days_configured": 90,
+    "windows_supported": {
+     "30": true,
+     "90": false,
+     "180": false
+    },
+    "gaps": [
+     {
+      "code": "REGIONS_NOT_COVERED",
+      "severity": "HIGH",
+      "message": "No trail covers: ap-south-1, eu-west-1, us-west-2"
+     },
+     {
+      "code": "READ_EVENTS_NOT_LOGGED",
+      "severity": "HIGH",
+      "message": "Only write management events are logged; read calls (List*/Get*/Describe*) made with the key are invisible."
+     },
+     {
+      "code": "NO_DATA_EVENTS",
+      "severity": "MEDIUM",
+      "message": "No data events (e.g. S3 GetObject/PutObject, Lambda Invoke) are logged; data-plane use of the key is not visible."
+     },
+     {
+      "code": "TRAIL_NOT_IN_QUERY_BUCKET",
+      "severity": "CRITICAL",
+      "message": "No logging trail delivers to the bucket and prefix Access Key Migration Assistant queries (org-cloudtrail-logs-111122223333)."
+     },
+     {
+      "code": "WINDOW_90_NOT_COVERED",
+      "severity": "HIGH",
+      "message": "Only 45 days of logs are available; the 90-day view is partial."
+     },
+     {
+      "code": "WINDOW_180_NOT_COVERED",
+      "severity": "MEDIUM",
+      "message": "Only 45 days of logs are available; the 180-day view is partial."
+     },
+     {
+      "code": "RETENTION_SHORTER_THAN_WINDOW",
+      "severity": "MEDIUM",
+      "message": "Bucket lifecycle expires logs after 90 days."
+     }
+    ],
+    "sufficient": false,
+    "assessed_at": "2026-11-17T06:00:00Z"
+   },
+   "plans": [],
+   "rotation_policy": null
+  }
+ },
+ "coverage": [
+  {
+   "account_id": "111122223333",
+   "trails": [
+    {
+     "arn": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
+     "name": "org-trail",
+     "home_region": "us-east-1",
+     "multi_region": true,
+     "organization_trail": true,
+     "bucket": "org-cloudtrail-logs-111122223333",
+     "prefix": "",
+     "is_logging": true,
+     "management_events": "ALL",
+     "data_events": [
+      "AWS::S3::Object"
+     ],
+     "latest_delivery_error": null,
+     "log_file_validation": true,
+     "queried": true
+    }
+   ],
+   "multi_region": true,
+   "regions_covered": [
+    "ap-south-1",
+    "eu-west-1",
+    "us-east-1",
+    "us-west-2"
+   ],
+   "regions_missing": [],
+   "management_events": "ALL",
+   "data_events": [
+    "AWS::S3::Object"
+   ],
+   "queryable": true,
+   "earliest_log_date": "2025-10-01T06:00:00Z",
+   "covered_days": 412,
+   "retention_days_configured": 400,
+   "windows_supported": {
+    "30": true,
+    "90": true,
+    "180": true
+   },
+   "gaps": [],
+   "sufficient": true,
+   "assessed_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "account_id": "444455556666",
+   "trails": [
+    {
+     "arn": "arn:aws:cloudtrail:us-east-1:444455556666:trail/legacy",
+     "name": "legacy",
+     "home_region": "us-east-1",
+     "multi_region": false,
+     "organization_trail": false,
+     "bucket": "legacy-trail-bucket",
+     "prefix": "",
+     "is_logging": true,
+     "management_events": "WRITE_ONLY",
+     "data_events": [],
+     "latest_delivery_error": null,
+     "log_file_validation": false,
+     "queried": false
+    }
+   ],
+   "multi_region": false,
+   "regions_covered": [
+    "us-east-1"
+   ],
+   "regions_missing": [
+    "ap-south-1",
+    "eu-west-1",
+    "us-west-2"
+   ],
+   "management_events": "WRITE_ONLY",
+   "data_events": [],
+   "queryable": false,
+   "earliest_log_date": "2026-10-03T06:00:00Z",
+   "covered_days": 45,
+   "retention_days_configured": 90,
+   "windows_supported": {
+    "30": true,
+    "90": false,
+    "180": false
+   },
+   "gaps": [
+    {
+     "code": "REGIONS_NOT_COVERED",
+     "severity": "HIGH",
+     "message": "No trail covers: ap-south-1, eu-west-1, us-west-2"
+    },
+    {
+     "code": "READ_EVENTS_NOT_LOGGED",
+     "severity": "HIGH",
+     "message": "Only write management events are logged; read calls (List*/Get*/Describe*) made with the key are invisible."
+    },
+    {
+     "code": "NO_DATA_EVENTS",
+     "severity": "MEDIUM",
+     "message": "No data events (e.g. S3 GetObject/PutObject, Lambda Invoke) are logged; data-plane use of the key is not visible."
+    },
+    {
+     "code": "TRAIL_NOT_IN_QUERY_BUCKET",
+     "severity": "CRITICAL",
+     "message": "No logging trail delivers to the bucket and prefix Access Key Migration Assistant queries (org-cloudtrail-logs-111122223333)."
+    },
+    {
+     "code": "WINDOW_90_NOT_COVERED",
+     "severity": "HIGH",
+     "message": "Only 45 days of logs are available; the 90-day view is partial."
+    },
+    {
+     "code": "WINDOW_180_NOT_COVERED",
+     "severity": "MEDIUM",
+     "message": "Only 45 days of logs are available; the 180-day view is partial."
+    },
+    {
+     "code": "RETENTION_SHORTER_THAN_WINDOW",
+     "severity": "MEDIUM",
+     "message": "Bucket lifecycle expires logs after 90 days."
+    }
+   ],
+   "sufficient": false,
+   "assessed_at": "2026-11-17T06:00:00Z"
+  }
+ ],
+ "plans": [
+  {
+   "plan_id": "a1b2c3d4e5f6",
+   "key_id": "AKIA4KSDEMOPAYMNT001",
+   "key_id_masked": "AKIA...T001",
+   "account_id": "111122223333",
+   "pattern": "ECS_TASK_ROLE",
+   "status": "EXECUTION_STARTED",
+   "created_at": "2026-11-17T06:00:00Z",
+   "requested_by": "priya@example.com",
+   "target": {
+    "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+    "workload_class": "ECS_FARGATE",
+    "health_alarms": [
+     "payments-api-5xx",
+     "payments-api-latency-p99"
+    ],
+    "region": "us-east-1",
+    "cluster": "payments-prod",
+    "service": "payments-api",
+    "short_name": "payments-api",
+    "existing_role_name": null,
+    "existing_role_arn": null
+   }
+  }
+ ],
+ "plan_details": {
+  "a1b2c3d4e5f6": {
+   "plan_id": "a1b2c3d4e5f6",
+   "type": "ROLE_MIGRATION",
+   "status": "EXECUTION_STARTED",
+   "key_id": "AKIA4KSDEMOPAYMNT001",
+   "key_id_masked": "AKIA...T001",
+   "account_id": "111122223333",
+   "user_name": "payment-service-user",
+   "requested_by": "priya@example.com",
+   "requested_by_sub": null,
+   "created_at": "2026-11-17T06:00:00Z",
+   "pattern": "ECS_TASK_ROLE",
+   "target": {
+    "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+    "workload_class": "ECS_FARGATE",
+    "health_alarms": [
+     "payments-api-5xx",
+     "payments-api-latency-p99"
+    ],
+    "region": "us-east-1",
+    "cluster": "payments-prod",
+    "service": "payments-api",
+    "short_name": "payments-api",
+    "existing_role_name": null,
+    "existing_role_arn": null
+   },
+   "evidence_label": "ACTIVE_DEPENDENCY_OBSERVED",
+   "evidence_completeness": 100,
+   "policy_source": "IAM Access Analyzer policy generation + 1 observed action(s) it does not report (s3:ListAllMyBuckets) with Resource \"*\": scope them and confirm they belong to this workload",
+   "policy_document": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:GetObject",
+       "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::payments-ledger-prod/*"
+     },
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::payments-ledger-prod"
+     },
+     {
+      "Effect": "Allow",
+      "Action": [
+       "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::payments-ledger-dr-usw2/*"
+     }
+    ]
+   },
+   "policy_summary": {
+    "statements": 3,
+    "actions": 3,
+    "services": [
+     "s3"
+    ],
+    "wildcard_actions": [],
+    "statements_with_wildcard_resource": 0,
+    "resource_placeholders": 0,
+    "needs_review": false
+   },
+   "policy_size_chars": 337,
+   "policy_validation_findings": [],
+   "no_new_access": "PASS",
+   "policy_reviewed": true,
+   "passrole": {
+    "calls": [],
+    "existing": {
+     "checked": true,
+     "granted": false,
+     "explicit": false,
+     "resources": [],
+     "any_resource": false,
+     "broad": []
+    },
+    "truncated": false,
+    "ack": null
+   },
+   "cfn_template": {
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description": "Access Key Migration Assistant on AWS plan a1b2c3d4e5f6: replace IAM user access key with temporary role credentials (ECS_TASK_ROLE)",
+    "Resources": {
+     "AccessKeyMigrationRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+       "RoleName": "access-key-migration-payments-api-a1b2c3d4",
+       "Path": "/access-key-migration/",
+       "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Principal": {
+           "Service": "ecs-tasks.amazonaws.com"
+          },
+          "Action": "sts:AssumeRole",
+          "Condition": {
+           "StringEquals": {
+            "aws:SourceAccount": "111122223333"
+           },
+           "ArnLike": {
+            "aws:SourceArn": "arn:aws:ecs:us-east-1:111122223333:*"
+           }
+          }
+         }
+        ]
+       },
+       "Description": "Created by Access Key Migration Assistant on AWS to replace a long-lived IAM user access key",
+       "Tags": [
+        {
+         "Key": "access-key-migration:managed",
+         "Value": "true"
+        }
+       ],
+       "PermissionsBoundary": "arn:aws:iam::111122223333:policy/AccessKeyMigrationWorkloadBoundary"
+      }
+     },
+     "AccessKeyMigrationPermissions": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+       "ManagedPolicyName": "access-key-migration-a1b2c3d4e5f6",
+       "Path": "/access-key-migration/",
+       "Description": "Access Key Migration Assistant on AWS plan a1b2c3d4e5f6: replace IAM user access key with temporary role credentials (ECS_TASK_ROLE)",
+       "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": [
+           "s3:GetObject",
+           "s3:PutObject"
+          ],
+          "Resource": "arn:aws:s3:::payments-ledger-prod/*"
+         },
+         {
+          "Effect": "Allow",
+          "Action": [
+           "s3:ListBucket"
+          ],
+          "Resource": "arn:aws:s3:::payments-ledger-prod"
+         },
+         {
+          "Effect": "Allow",
+          "Action": [
+           "s3:GetObject"
+          ],
+          "Resource": "arn:aws:s3:::payments-ledger-dr-usw2/*"
+         }
+        ]
+       },
+       "Roles": [
+        {
+         "Ref": "AccessKeyMigrationRole"
+        }
+       ]
+      }
+     }
+    },
+    "Outputs": {
+     "RoleArn": {
+      "Value": {
+       "Fn::GetAtt": [
+        "AccessKeyMigrationRole",
+        "Arn"
+       ]
+      }
+     },
+     "RoleName": {
+      "Value": {
+       "Ref": "AccessKeyMigrationRole"
+      }
+     },
+     "PolicyArn": {
+      "Value": {
+       "Ref": "AccessKeyMigrationPermissions"
+      }
+     }
+    }
+   },
+   "template_notes": [
+    "Creates role 'access-key-migration-payments-api-a1b2c3d4' under path /access-key-migration/ trusted by ecs-tasks.amazonaws.com.",
+    "Sets taskRoleArn on a new task definition revision (not the task execution role)."
+   ],
+   "workload_change": {
+    "type": "ECS_UPDATE_SERVICE",
+    "cluster": "payments-prod",
+    "service": "payments-api",
+    "current_task_definition": "arn:aws:ecs:us-east-1:111122223333:task-definition/payments-api:41",
+    "task_definition_input": {
+     "family": "payments-api",
+     "executionRoleArn": "arn:aws:iam::111122223333:role/payments-api-execution",
+     "networkMode": "awsvpc",
+     "requiresCompatibilities": [
+      "FARGATE"
+     ],
+     "cpu": "1024",
+     "memory": "2048",
+     "containerDefinitions": [
+      {
+       "name": "payments-api",
+       "image": "111122223333.dkr.ecr.us-east-1.amazonaws.com/payments-api:2026.11.3",
+       "environment": [
+        {
+         "name": "LEDGER_BUCKET",
+         "value": "payments-ledger-prod"
+        }
+       ],
+       "secrets": []
+      }
+     ]
+    },
+    "removed_credential_entries": [
+     {
+      "container": "payments-api",
+      "kind": "environment",
+      "name": "AWS_ACCESS_KEY_ID"
+     },
+     {
+      "container": "payments-api",
+      "kind": "secret",
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "value_from": "arn:aws:secretsmanager:us-east-1:111122223333:secret:payments/aws-key-AbCdEf"
+     }
+    ],
+    "task_role": "new"
+   },
+   "requires_code_change": false,
+   "customer_tasks": [],
+   "workload_role_arn": "arn:aws:iam::111122223333:role/access-key-migration/access-key-migration-payments-api-a1b2c3d4",
+   "passed_roles": [
+    {
+     "role_arn": "arn:aws:iam::111122223333:role/access-key-migration/access-key-migration-payments-api-a1b2c3d4",
+     "service": "ecs-tasks.amazonaws.com",
+     "why": "task role"
+    },
+    {
+     "role_arn": "arn:aws:iam::111122223333:role/payments-api-execution",
+     "service": "ecs-tasks.amazonaws.com",
+     "why": "task execution role"
+    }
+   ],
+   "role_chains": [],
+   "consumers": [
+    {
+     "consumer_id": "migration-target",
+     "type": "MIGRATION_TARGET",
+     "resource_arn": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+     "match_rules": [
+      {
+       "source_ips": [
+        "10.0.1.15",
+        "10.0.1.27"
+       ]
+      },
+      {
+       "exec_env_prefix": "AWS_ECS_FARGATE"
+      }
+     ],
+     "source": "suggested from correlation evidence - review before execution"
+    }
+   ],
+   "blast_radius": {
+    "account": "111122223333",
+    "region": "us-east-1",
+    "workload": "arn:aws:ecs:us-east-1:111122223333:service/payments-prod/payments-api",
+    "iam_changes": [
+     "Creates role 'access-key-migration-payments-api-a1b2c3d4' under path /access-key-migration/ trusted by ecs-tasks.amazonaws.com.",
+     "Sets taskRoleArn on a new task definition revision (not the task execution role)."
+    ],
+    "permissions": {
+     "services": [
+      "s3"
+     ],
+     "actions": 3
+    },
+    "other_consumers_suspected": true,
+    "unattributed_callers": [
+     {
+      "source_ip": "198.51.100.24",
+      "user_agent": "aws-cli/2.15.30 md/awscrt#0.19.19 ua/2.0 os/macos#23.4.0 md/arch#arm64 lang/python#3.11.8 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+      "count": 30
+     }
+    ]
+   },
+   "rollback_steps": [
+    "Before deactivation: revert the workload change (previous task definition / disassociate profile); the old key stays active.",
+    "After deactivation: reactivate the old key (Access Key Migration Assistant does this automatically if health checks fail during observation).",
+    "The Access Key Migration Assistant CloudFormation stack can be deleted to remove the new role/policy once rolled back."
+   ],
+   "validation_plan": {
+    "health_alarms": [
+     "payments-api-5xx",
+     "payments-api-latency-p99"
+    ],
+    "health_check_lambda_arn": null,
+    "cutover_grace_minutes": 20,
+    "checks": [
+     "Workload alarms exist, have data and are not in ALARM",
+     "No events signed by the old key after cut-over (CloudTrail LookupEvents + IAM last-used)",
+     "All observed caller fingerprints map to registered consumers"
+    ],
+    "observation_window_days": 7
+   },
+   "gates": [
+    {
+     "name": "NOT_ROOT_KEY",
+     "passed": true,
+     "detail": "IAM user key.",
+     "blocking": true
+    },
+    {
+     "name": "NOT_QUARANTINED",
+     "passed": true,
+     "detail": "No quarantine policy attached.",
+     "blocking": true
+    },
+    {
+     "name": "KEY_STATUS",
+     "passed": true,
+     "detail": "Key status is Active; expected Active.",
+     "blocking": true
+    },
+    {
+     "name": "SUPPORTED_PATTERN",
+     "passed": true,
+     "detail": "Workload class ECS_FARGATE is supported.",
+     "blocking": true
+    },
+    {
+     "name": "PATTERN_ENABLED",
+     "passed": false,
+     "detail": "ECS_TASK_ROLE is not enabled in this deployment (enabled: LAMBDA_EXECUTION_ROLE). Only patterns that have been tested end to end are enabled; this plan can be reviewed and followed by hand, not executed.",
+     "blocking": true
+    },
+    {
+     "name": "WORKLOAD_ROLE_OPTED_IN",
+     "passed": true,
+     "detail": "Access Key Migration Assistant creates a new role under /access-key-migration/.",
+     "blocking": true
+    },
+    {
+     "name": "HEALTH_SIGNALS",
+     "passed": true,
+     "detail": "Watched by 2 alarm(s).",
+     "blocking": true
+    },
+    {
+     "name": "POLICY_VALIDATION",
+     "passed": true,
+     "detail": "No ERROR or SECURITY_WARNING findings from ValidatePolicy.",
+     "blocking": true
+    },
+    {
+     "name": "POLICY_REVIEWED",
+     "passed": true,
+     "detail": "Policy reviewed by an owner.",
+     "blocking": true
+    },
+    {
+     "name": "NO_NEW_ACCESS",
+     "passed": true,
+     "detail": "CheckNoNewAccess result: PASS (the new role does not exceed the user's current access).",
+     "blocking": true
+    },
+    {
+     "name": "PASSROLE_COVERED",
+     "passed": true,
+     "detail": "No role-passing API calls observed.",
+     "blocking": true
+    },
+    {
+     "name": "TELEMETRY_SUFFICIENT",
+     "passed": true,
+     "detail": "Evidence label is ACTIVE_DEPENDENCY_OBSERVED.",
+     "blocking": true
+    },
+    {
+     "name": "PASSED_ROLES_ALLOWED",
+     "passed": true,
+     "detail": "The remediation role may pass arn:aws:iam::111122223333:role/payments-api-execution (task execution role).",
+     "blocking": true
+    },
+    {
+     "name": "PERMISSIONS_BOUNDARY",
+     "passed": true,
+     "detail": "The new role carries the permissions boundary arn:aws:iam::111122223333:policy/AccessKeyMigrationWorkloadBoundary.",
+     "blocking": true
+    }
+   ],
+   "generation": {
+    "status": "SUCCEEDED",
+    "days": 90
+   },
+   "policy_additions": [
+    {
+     "action": "s3:ListAllMyBuckets",
+     "from_events": [
+      "s3.amazonaws.com:ListBuckets"
+     ],
+     "count": 18
+    }
+   ],
+   "observed_actions_truncated": false,
+   "policy_reviewed_by": "priya@example.com",
+   "policy_reviewed_at": "2026-11-17T05:00:00Z",
+   "narrative": {
+    "answer": "Creates an ECS task role for payments-api with S3 access limited to the two ledger buckets observed in the last 90 days, registers a new task definition revision without the static AWS credential variables, and rolls the service. The old key stays active until validation passes and an approver confirms deactivation; it can be reactivated during the observation window. Plan generation also added s3:ListAllMyBuckets, which the generated policy did not cover; the owner removed it during review because it came from the unexplained AWS CLI caller, not payments-api.",
+    "fallback": false
+   }
+  }
+ },
+ "audit": {
+  "a1b2c3d4e5f6": [
+   {
+    "at": "2026-11-17T04:25:00Z",
+    "event_type": "PLAN_REQUESTED",
+    "actor": "priya@example.com",
+    "outcome": "OK"
+   },
+   {
+    "at": "2026-11-17T04:29:00Z",
+    "event_type": "PLAN_CREATED",
+    "actor": "priya@example.com",
+    "outcome": "OK"
+   },
+   {
+    "at": "2026-11-17T05:00:00Z",
+    "event_type": "POLICY_REVISED",
+    "actor": "priya@example.com",
+    "outcome": "OK"
+   },
+   {
+    "at": "2026-11-17T05:30:00Z",
+    "event_type": "EXECUTION_STARTED",
+    "actor": "priya@example.com",
+    "outcome": "OK"
+   },
+   {
+    "at": "2026-11-17T05:31:00Z",
+    "event_type": "PREFLIGHT",
+    "actor": "system",
+    "outcome": "OK"
+   },
+   {
+    "at": "2026-11-17T05:31:00Z",
+    "event_type": "APPROVAL_REQUESTED",
+    "actor": "system",
+    "outcome": "OK"
+   }
+  ]
+ },
+ "approvals": [
+  {
+   "approval_id": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+   "status": "PENDING",
+   "step": "DEPLOY_ROLE",
+   "step_text": "Deploy the new role/policy and update the workload",
+   "subject": "a1b2c3d4e5f6",
+   "plan_id": "a1b2c3d4e5f6",
+   "key_id": "AKIA4KSDEMOPAYMNT001",
+   "account_id": "111122223333",
+   "requested_by": "priya@example.com",
+   "created_at": "2026-11-17T05:31:00Z",
+   "context_summary": {
+    "pattern": "ECS_TASK_ROLE"
+   },
+   "gates": [
+    {
+     "name": "NOT_ROOT_KEY",
+     "passed": true,
+     "detail": "IAM user key.",
+     "blocking": true
+    },
+    {
+     "name": "NOT_QUARANTINED",
+     "passed": true,
+     "detail": "No quarantine policy attached.",
+     "blocking": true
+    },
+    {
+     "name": "KEY_STATUS",
+     "passed": true,
+     "detail": "Key status is Active; expected Active.",
+     "blocking": true
+    },
+    {
+     "name": "SUPPORTED_PATTERN",
+     "passed": true,
+     "detail": "Workload class ECS_FARGATE is supported.",
+     "blocking": true
+    },
+    {
+     "name": "PATTERN_ENABLED",
+     "passed": false,
+     "detail": "ECS_TASK_ROLE is not enabled in this deployment (enabled: LAMBDA_EXECUTION_ROLE). Only patterns that have been tested end to end are enabled; this plan can be reviewed and followed by hand, not executed.",
+     "blocking": true
+    },
+    {
+     "name": "WORKLOAD_ROLE_OPTED_IN",
+     "passed": true,
+     "detail": "Access Key Migration Assistant creates a new role under /access-key-migration/.",
+     "blocking": true
+    },
+    {
+     "name": "HEALTH_SIGNALS",
+     "passed": true,
+     "detail": "Watched by 2 alarm(s).",
+     "blocking": true
+    },
+    {
+     "name": "POLICY_VALIDATION",
+     "passed": true,
+     "detail": "No ERROR or SECURITY_WARNING findings from ValidatePolicy.",
+     "blocking": true
+    },
+    {
+     "name": "POLICY_REVIEWED",
+     "passed": true,
+     "detail": "Policy reviewed by an owner.",
+     "blocking": true
+    },
+    {
+     "name": "NO_NEW_ACCESS",
+     "passed": true,
+     "detail": "CheckNoNewAccess result: PASS (the new role does not exceed the user's current access).",
+     "blocking": true
+    },
+    {
+     "name": "PASSROLE_COVERED",
+     "passed": true,
+     "detail": "No role-passing API calls observed.",
+     "blocking": true
+    },
+    {
+     "name": "TELEMETRY_SUFFICIENT",
+     "passed": true,
+     "detail": "Evidence label is ACTIVE_DEPENDENCY_OBSERVED.",
+     "blocking": true
+    },
+    {
+     "name": "PASSED_ROLES_ALLOWED",
+     "passed": true,
+     "detail": "The remediation role may pass arn:aws:iam::111122223333:role/payments-api-execution (task execution role).",
+     "blocking": true
+    },
+    {
+     "name": "PERMISSIONS_BOUNDARY",
+     "passed": true,
+     "detail": "The new role carries the permissions boundary arn:aws:iam::111122223333:policy/AccessKeyMigrationWorkloadBoundary.",
+     "blocking": true
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "AKIA4KSDEMOPAYMNT001": {
+   "answer": "This key is in active use: 1,550 matching CloudTrail events on 23 days in the last 30 days, all S3 calls. The strongest evidence points to the ECS service payments-api: its task definition contains the key ID and the calls carry exec-env/AWS_ECS_FARGATE from task IPs of that service. A second caller, the AWS CLI from a public IP, also used the key and is not explained by any workload, so payments-api may not be the only consumer. Identify and register that caller before any deactivation.",
+   "observed": [
+    {
+     "statement": "1,550 events on 23 days in the 30-day window",
+     "evidence_refs": [
+      "usage.windows.30.event_count",
+      "usage.windows.30.active_days"
+     ]
+    },
+    {
+     "statement": "Key ID found in the payments-api container environment",
+     "evidence_refs": [
+      "correlation.config_refs.0.location"
+     ]
+    },
+    {
+     "statement": "An AWS CLI caller from a public IP is not attributed to any workload",
+     "evidence_refs": [
+      "correlation.unattributed_callers.0.source_ip"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "statement": "payments-api on ECS Fargate is the primary consumer",
+     "confidence": "HIGH",
+     "evidence_refs": [
+      "correlation.primary.signals"
+     ]
+    },
+    {
+     "statement": "The CLI caller is likely an engineer's workstation",
+     "confidence": "LOW",
+     "evidence_refs": [
+      "usage.windows.180.callers"
+     ]
+    }
+   ],
+   "unknowns": [
+    "Who operates the public-IP AWS CLI caller.",
+    "Whether any job runs outside the 180-day window."
+   ],
+   "suggested_next_step": "Register or eliminate the CLI caller, then generate an ECS task role migration plan.",
+   "grounded": true,
+   "fallback": false,
+   "model_id": "demo"
+  },
+  "AKIA4KSDEMOREPORT002": {
+   "answer": "No use in the last 30 days, but the key was used inside the 180-day window on quarter-end dates. It mints sessions for finance-export-role (8 sessions); downstream S3, Athena and Glue calls are linked to those sessions by session key ID, so the dependency is real even though the key itself makes few calls. The caller IP belongs to an EC2 instance, but ownership is not confirmed. Treat this as a likely quarterly dependency, not an unused key.",
+   "observed": [
+    {
+     "statement": "AssumeRole sessions with linked downstream activity",
+     "evidence_refs": [
+      "sts.chains.0.sessions_issued",
+      "sts.chains.0.link"
+     ]
+    },
+    {
+     "statement": "Zero events in the 30-day window",
+     "evidence_refs": [
+      "usage.windows.30.event_count"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "statement": "A quarter-end finance export job uses this key",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "usage.periodicity.pattern"
+     ]
+    }
+   ],
+   "unknowns": [
+    "Owner of the EC2 instance is not confirmed.",
+    "Whether annual jobs also use the key."
+   ],
+   "suggested_next_step": "Confirm the owner, then plan an EC2 instance profile that can assume finance-export-role directly.",
+   "grounded": true,
+   "fallback": false,
+   "model_id": "demo"
+  },
+  "AKIA4KSDEMOORPHAN003": {
+   "answer": "Low observed activity risk. Recommended path: RETIREMENT_CANDIDATE_AFTER_REVIEW. Evidence completeness score: 95 (higher means more complete evidence). This summary was generated from deterministic evidence only.",
+   "observed": [
+    {
+     "statement": "IAM reports no recorded use of this key.",
+     "evidence_refs": [
+      "recommendation.reasons"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "statement": "Recommended path RETIREMENT_CANDIDATE_AFTER_REVIEW follows from the evidence label and the likely workload.",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "recommendation.recommended_path"
+     ]
+    }
+   ],
+   "unknowns": [
+    "No observed usage in the covered window (412 days of logs). This is not proof that no system depends on the key.",
+    "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs.",
+    "Owner is unknown."
+   ],
+   "suggested_next_step": "Confirm with the owner that no infrequent job depends on the key.",
+   "grounded": true,
+   "fallback": true,
+   "model_id": "demo"
+  },
+  "AKIA4KSDEMOVENDOR004": {
+   "answer": "Active dependency observed. Recommended path: MANAGED_ROTATION. Evidence completeness score: 100 (higher means more complete evidence). This summary was generated from deterministic evidence only.",
+   "observed": [
+    {
+     "statement": "5021 matching CloudTrail events in the 180-day window (179 active days, last seen 2026-11-16T18:00:00Z).",
+     "evidence_refs": [
+      "recommendation.reasons"
+     ]
+    },
+    {
+     "statement": "IAM last-used: 2026-11-17T06:00:00Z (s3, eu-west-1).",
+     "evidence_refs": [
+      "recommendation.reasons"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "statement": "The key is most likely used by an EXTERNAL workload. Strongest signals: Public IP 192.0.2.11 not owned by this account (aws-sdk-go); Public IP 192.0.2.10 not owned by this account (aws-sdk-go).",
+     "confidence": "LOW",
+     "evidence_refs": [
+      "correlation.primary"
+     ]
+    },
+    {
+     "statement": "The owner is probably integrations-team (from IAM user tag 'Owner'); not confirmed.",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "correlation.owner"
+     ]
+    },
+    {
+     "statement": "More than one consumer may use this key: some callers are not explained by the likely workload.",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "correlation.multiple_consumers_suspected"
+     ]
+    },
+    {
+     "statement": "Recommended path MANAGED_ROTATION follows from the evidence label and the likely workload.",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "recommendation.recommended_path"
+     ]
+    }
+   ],
+   "unknowns": [],
+   "suggested_next_step": "The key appears to be used outside AWS compute. Plan OIDC federation or IAM Roles Anywhere.",
+   "grounded": true,
+   "fallback": true,
+   "model_id": "demo"
+  },
+  "AKIA4KSDEMOLEGACY005": {
+   "answer": "Insufficient telemetry. Recommended path: INVESTIGATE_DEPENDENCY. Evidence completeness score: 0 (higher means more complete evidence). This summary was generated from deterministic evidence only.",
+   "observed": [
+    {
+     "statement": "IAM last-used: 2026-05-01T06:00:00Z (cloudformation, us-east-1).",
+     "evidence_refs": [
+      "recommendation.reasons"
+     ]
+    }
+   ],
+   "inferred": [
+    {
+     "statement": "Recommended path INVESTIGATE_DEPENDENCY follows from the evidence label and the likely workload.",
+     "confidence": "MEDIUM",
+     "evidence_refs": [
+      "recommendation.recommended_path"
+     ]
+    }
+   ],
+   "unknowns": [
+    "No matching events in the covered window. This is not proof that nothing depends on the key: consider month-end, quarter-end, annual, backup and DR jobs.",
+    "No trail covers: ap-south-1, eu-west-1, us-west-2",
+    "Only write management events are logged; read calls (List*/Get*/Describe*) made with the key are invisible.",
+    "No data events (e.g. S3 GetObject/PutObject, Lambda Invoke) are logged; data-plane use of the key is not visible.",
+    "No logging trail delivers to the bucket and prefix Access Key Migration Assistant queries (org-cloudtrail-logs-111122223333).",
+    "Only 45 days of logs are available; the 90-day view is partial.",
+    "Owner is unknown."
+   ],
+   "suggested_next_step": "No workload could be identified with enough confidence. Ask the owner or check CMDB, repositories and pipelines.",
+   "grounded": true,
+   "fallback": true,
+   "model_id": "demo"
+  }
+ }
+}

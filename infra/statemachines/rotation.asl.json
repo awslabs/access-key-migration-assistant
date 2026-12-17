@@ -1,0 +1,576 @@
+{
+  "Comment": "Access Key Migration Assistant managed rotation: gates -> create+store (same call) -> refresh consumers -> validate -> deactivate -> observe -> delete. Never deletes on failure.",
+  "StartAt": "Preflight",
+  "States": {
+    "Preflight": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "preflight",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordBlocked"
+        }
+      ],
+      "Next": "ConfirmTrigger"
+    },
+    "ConfirmTrigger": {
+      "Type": "Choice",
+      "Comment": "Threat model T7: a run that would skip its approval first waits for CloudTrail to confirm the schedule started it",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.verify_trigger",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.verify_trigger",
+              "BooleanEquals": true
+            }
+          ],
+          "Next": "WaitForTrail"
+        }
+      ],
+      "Default": "NeedApproval"
+    },
+    "WaitForTrail": {
+      "Type": "Wait",
+      "Seconds": 300,
+      "Next": "VerifyTrigger"
+    },
+    "VerifyTrigger": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Threat model T7: skip the approval only if CloudTrail shows the rotation schedule started this run",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "verify_trigger",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordBlocked"
+        }
+      ],
+      "Next": "TriggerChecked"
+    },
+    "TriggerChecked": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.trigger_check.retry",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.trigger_check.retry",
+              "BooleanEquals": true
+            }
+          ],
+          "Next": "WaitForTrail"
+        }
+      ],
+      "Default": "NeedApproval"
+    },
+    "NeedApproval": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.require_approval",
+          "BooleanEquals": true,
+          "Next": "ApproveRun"
+        }
+      ],
+      "Default": "CreateAndStore"
+    },
+    "ApproveRun": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Human approval: ROTATION_RUN",
+      "Parameters": {
+        "FunctionName": "${ApprovalsFn}",
+        "Payload": {
+          "step": "ROTATION_RUN",
+          "ctx.$": "$",
+          "task_token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvals.run",
+      "TimeoutSeconds": 1209600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordBlocked"
+        }
+      ],
+      "Next": "CreateAndStore"
+    },
+    "CreateAndStore": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "create_and_store",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "KeySlotTaken",
+            "GateFailed"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordBlocked"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "RefreshConsumers"
+    },
+    "RefreshConsumers": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "refresh_consumers",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "WaitConsumers"
+    },
+    "WaitConsumers": {
+      "Type": "Wait",
+      "Next": "CheckConsumers",
+      "Seconds": 60
+    },
+    "CheckConsumers": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "check_consumers",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "ConsumersReady"
+    },
+    "ConsumersReady": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.consumers_ready",
+          "BooleanEquals": true,
+          "Next": "WaitValidation"
+        }
+      ],
+      "Default": "WaitConsumers"
+    },
+    "WaitValidation": {
+      "Type": "Wait",
+      "Next": "ValidateNewKey",
+      "Seconds": 600
+    },
+    "ValidateNewKey": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "validate_new_key",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "Validated"
+    },
+    "Validated": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.validation.passed",
+          "BooleanEquals": true,
+          "Next": "DeactivateOld"
+        },
+        {
+          "Variable": "$.validation.retry",
+          "BooleanEquals": true,
+          "Next": "WaitValidation"
+        }
+      ],
+      "Default": "Rollback"
+    },
+    "DeactivateOld": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "deactivate_old",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "ObservationWait"
+    },
+    "ObservationWait": {
+      "Type": "Wait",
+      "Next": "HealthCheck",
+      "SecondsPath": "$.observation.check_interval_seconds"
+    },
+    "HealthCheck": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "health_check",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Rollback"
+        }
+      ],
+      "Next": "Observed"
+    },
+    "Observed": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.observation.healthy",
+          "BooleanEquals": false,
+          "Next": "Rollback"
+        },
+        {
+          "Variable": "$.observation.done",
+          "BooleanEquals": true,
+          "Next": "DeleteOld"
+        }
+      ],
+      "Default": "ObservationWait"
+    },
+    "DeleteOld": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "delete_old",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordBlocked"
+        }
+      ],
+      "Next": "Finalize"
+    },
+    "Finalize": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "finalize",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "Rollback": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "rollback",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "RolledBack"
+    },
+    "RolledBack": {
+      "Type": "Fail",
+      "Error": "RotationRolledBack"
+    },
+    "RecordBlocked": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RotationFn}",
+        "Payload": {
+          "action": "record_blocked",
+          "ctx.$": "$",
+          "execution_arn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Blocked"
+    },
+    "Blocked": {
+      "Type": "Fail",
+      "Error": "RotationBlocked"
+    }
+  }
+}

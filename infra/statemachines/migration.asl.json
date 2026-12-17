@@ -1,0 +1,732 @@
+{
+  "Comment": "Access Key Migration Assistant role migration: approval-gated deploy -> cut-over -> validate -> reversible deactivation -> observe -> approved deletion.",
+  "StartAt": "Preflight",
+  "States": {
+    "Preflight": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "preflight",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "ApproveDeploy"
+    },
+    "ApproveDeploy": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Human approval: DEPLOY_ROLE",
+      "Parameters": {
+        "FunctionName": "${ApprovalsFn}",
+        "Payload": {
+          "step": "DEPLOY_ROLE",
+          "ctx.$": "$",
+          "task_token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvals.deploy",
+      "TimeoutSeconds": 1209600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "DeployRole"
+    },
+    "DeployRole": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "deploy_role",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "WaitStack"
+    },
+    "WaitStack": {
+      "Type": "Wait",
+      "Next": "CheckStack",
+      "Seconds": 20
+    },
+    "CheckStack": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "check_stack",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "StackReady"
+    },
+    "StackReady": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.stack.done",
+          "BooleanEquals": true,
+          "Next": "UpdateWorkload"
+        }
+      ],
+      "Default": "WaitStack"
+    },
+    "UpdateWorkload": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "update_workload",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "States.TaskFailed"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "WaitWorkload"
+    },
+    "WaitWorkload": {
+      "Type": "Wait",
+      "Next": "CheckWorkload",
+      "Seconds": 30
+    },
+    "CheckWorkload": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "check_workload",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "WorkloadReady"
+    },
+    "WorkloadReady": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.workload.done",
+          "BooleanEquals": true,
+          "Next": "NeedsCustomerTasks"
+        }
+      ],
+      "Default": "WaitWorkload"
+    },
+    "NeedsCustomerTasks": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.requires_code_change",
+          "BooleanEquals": true,
+          "Next": "ApproveCustomerTasks"
+        }
+      ],
+      "Default": "MarkCutover"
+    },
+    "ApproveCustomerTasks": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Human approval: CUSTOMER_TASKS_COMPLETE",
+      "Parameters": {
+        "FunctionName": "${ApprovalsFn}",
+        "Payload": {
+          "step": "CUSTOMER_TASKS_COMPLETE",
+          "ctx.$": "$",
+          "task_token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvals.customer",
+      "TimeoutSeconds": 1209600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "MarkCutover"
+    },
+    "MarkCutover": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "mark_cutover",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "WaitBeforeValidation"
+    },
+    "WaitBeforeValidation": {
+      "Type": "Wait",
+      "Next": "Validate",
+      "SecondsPath": "$.validation_wait_seconds"
+    },
+    "Validate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "validate",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "ApproveDeactivate"
+    },
+    "ApproveDeactivate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Human approval: DEACTIVATE_KEY",
+      "Parameters": {
+        "FunctionName": "${ApprovalsFn}",
+        "Payload": {
+          "step": "DEACTIVATE_KEY",
+          "ctx.$": "$",
+          "task_token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvals.deactivate",
+      "TimeoutSeconds": 1209600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RollbackWorkload"
+        }
+      ],
+      "Next": "DeactivateKey"
+    },
+    "DeactivateKey": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "deactivate_key",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "ObservationWait"
+    },
+    "ObservationWait": {
+      "Type": "Wait",
+      "Next": "HealthCheck",
+      "SecondsPath": "$.observation.check_interval_seconds"
+    },
+    "HealthCheck": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "health_check",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "ReactivateKey"
+        }
+      ],
+      "Next": "Observed"
+    },
+    "Observed": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.observation.healthy",
+          "BooleanEquals": false,
+          "Next": "ReactivateKey"
+        },
+        {
+          "Variable": "$.observation.done",
+          "BooleanEquals": true,
+          "Next": "ApproveDelete"
+        }
+      ],
+      "Default": "ObservationWait"
+    },
+    "ReactivateKey": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "reactivate_key",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Reactivated"
+    },
+    "Reactivated": {
+      "Type": "Fail",
+      "Error": "KeyReactivated",
+      "Cause": "Health check failed during observation; old key reactivated."
+    },
+    "ApproveDelete": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Comment": "Human approval: DELETE_KEY",
+      "Parameters": {
+        "FunctionName": "${ApprovalsFn}",
+        "Payload": {
+          "step": "DELETE_KEY",
+          "ctx.$": "$",
+          "task_token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.approvals.delete",
+      "TimeoutSeconds": 1209600,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "KeepInactive"
+        }
+      ],
+      "Next": "DeleteKey"
+    },
+    "DeleteKey": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "delete_key",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "Finalize"
+    },
+    "KeepInactive": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "keep_inactive",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Done"
+    },
+    "Finalize": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "finalize",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "RollbackWorkload": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "rollback_workload",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "RolledBack"
+    },
+    "RolledBack": {
+      "Type": "Fail",
+      "Error": "RolledBack",
+      "Cause": "Migration rolled back before key deactivation."
+    },
+    "RecordFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StepsFn}",
+        "Payload": {
+          "action": "record_failure",
+          "ctx.$": "$"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "MigrationFailed"
+    }
+  }
+}

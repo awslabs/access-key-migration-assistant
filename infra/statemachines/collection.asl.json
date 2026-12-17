@@ -1,0 +1,301 @@
+{
+  "Comment": "Access Key Migration Assistant collection: per account inventory -> coverage -> usage (Athena) -> correlate & recommend, then record the scan result (the run fails when any account failed). Read-only.",
+  "StartAt": "ResolveAccounts",
+  "States": {
+    "ResolveAccounts": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${AccountsFn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "PerAccount"
+    },
+    "PerAccount": {
+      "Type": "Map",
+      "ItemsPath": "$.accounts",
+      "MaxConcurrency": 5,
+      "ResultPath": "$.results",
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "Inventory",
+        "States": {
+          "Inventory": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${InventoryFn}",
+              "Payload": {
+                "account_id.$": "$.account_id"
+              }
+            },
+            "ResultSelector": {
+              "result.$": "$.Payload"
+            },
+            "ResultPath": "$.inventory",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.SdkClientException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 4,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "States.ALL"
+                ],
+                "ResultPath": "$.error",
+                "Next": "InventoryFailed"
+              }
+            ],
+            "Next": "Coverage"
+          },
+          "Coverage": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${CoverageFn}",
+              "Payload": {
+                "account_id.$": "$.account_id"
+              }
+            },
+            "ResultSelector": {
+              "result.$": "$.Payload"
+            },
+            "ResultPath": "$.coverage",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.SdkClientException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 4,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "States.ALL"
+                ],
+                "ResultPath": "$.error",
+                "Next": "CoverageFailed"
+              }
+            ],
+            "Next": "Usage"
+          },
+          "Usage": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${UsageFn}",
+              "Payload": {
+                "account_id.$": "$.account_id"
+              }
+            },
+            "ResultSelector": {
+              "result.$": "$.Payload"
+            },
+            "ResultPath": "$.usage",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.SdkClientException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 4,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "States.ALL"
+                ],
+                "ResultPath": "$.error",
+                "Next": "UsageFailed"
+              }
+            ],
+            "Next": "Correlate"
+          },
+          "Correlate": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${CorrelateFn}",
+              "Payload": {
+                "account_id.$": "$.account_id"
+              }
+            },
+            "ResultSelector": {
+              "result.$": "$.Payload"
+            },
+            "ResultPath": "$.correlate",
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.SdkClientException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 4,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "States.ALL"
+                ],
+                "ResultPath": "$.error",
+                "Next": "CorrelateFailed"
+              }
+            ],
+            "End": true
+          },
+          "InventoryFailed": {
+            "Type": "Pass",
+            "Parameters": {
+              "account_id.$": "$.account_id",
+              "failed": true,
+              "step": "inventory",
+              "error.$": "$.error"
+            },
+            "End": true
+          },
+          "CoverageFailed": {
+            "Type": "Pass",
+            "Parameters": {
+              "account_id.$": "$.account_id",
+              "failed": true,
+              "step": "coverage",
+              "error.$": "$.error",
+              "inventory.$": "$.inventory"
+            },
+            "End": true
+          },
+          "UsageFailed": {
+            "Type": "Pass",
+            "Parameters": {
+              "account_id.$": "$.account_id",
+              "failed": true,
+              "step": "usage",
+              "error.$": "$.error",
+              "inventory.$": "$.inventory"
+            },
+            "End": true
+          },
+          "CorrelateFailed": {
+            "Type": "Pass",
+            "Parameters": {
+              "account_id.$": "$.account_id",
+              "failed": true,
+              "step": "correlate",
+              "error.$": "$.error",
+              "inventory.$": "$.inventory"
+            },
+            "End": true
+          }
+        }
+      },
+      "Next": "RecordScan"
+    },
+    "RecordScan": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${AccountsFn}",
+        "Payload": {
+          "mode": "finish",
+          "run_id.$": "$.run_id",
+          "results.$": "$.results",
+          "execution_id.$": "$$.Execution.Id",
+          "started_at.$": "$$.Execution.StartTime"
+        }
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "summary.$": "$.Payload.summary"
+      },
+      "ResultPath": "$.scan",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.record_error",
+          "Next": "ScanNotRecorded"
+        }
+      ],
+      "Next": "CheckScan"
+    },
+    "CheckScan": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.scan.status",
+          "StringEquals": "OK",
+          "Next": "Done"
+        }
+      ],
+      "Default": "ScanIncomplete"
+    },
+    "ScanIncomplete": {
+      "Type": "Fail",
+      "Error": "ScanIncomplete",
+      "Cause": "One or more accounts were not fully scanned. The dashboard and GET /scan show the reason per account."
+    },
+    "ScanNotRecorded": {
+      "Type": "Fail",
+      "Error": "ScanNotRecorded",
+      "Cause": "The scan result could not be recorded."
+    },
+    "Done": {
+      "Type": "Succeed"
+    }
+  }
+}

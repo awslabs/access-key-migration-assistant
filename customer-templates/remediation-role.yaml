@@ -1,0 +1,361 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Access Key Migration Assistant on AWS - customer-owned REMEDIATION role (write). Deploy ONLY in accounts that opt in to
+  approval-gated migration/rotation. Scope is limited to resources the customer has tagged:
+    IAM users            access-key-migration:remediation-allowed = true
+    ECS services, Lambda functions, EC2 instances  access-key-migration:remediation-allowed = true
+    Existing workload roles Access Key Migration Assistant adds a policy to (e.g. Lambda execution role)  access-key-migration:remediation-allowed = true
+    Secrets Manager secrets                         access-key-migration:managed = true
+  Roles and policies Access Key Migration Assistant creates live under the /access-key-migration/ path and always carry a permissions boundary.
+  Access Key Migration Assistant may pass only roles under /access-key-migration/, plus the role ARNs you list in PassableRoleArns, to
+  ECS tasks and EC2 instances.
+
+Parameters:
+  AccessKeyMigrationAccountId:
+    Type: String
+    AllowedPattern: "^\\d{12}$"
+  ExternalId:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+  RoleName:
+    Type: String
+    Default: AccessKeyMigrationRemediationRole
+  AccessKeyMigrationRoleArns:
+    Type: CommaDelimitedList
+    AllowedPattern: "^arn:aws[a-zA-Z-]*:iam::\\d{12}:role/[\\w+=.@/-]+$"
+    ConstraintDescription: Required. IAM role ARNs separated by commas, as printed by tools/akm_role_arns.sh.
+    Description: >
+      Required: the exact ARNs of the Access Key Migration Assistant roles allowed to assume this role (its migration
+      and rotation step functions), separated by commas: the second list tools/akm_role_arns.sh prints. No other role
+      can assume this one. If Access Key Migration Assistant's roles are ever replaced, run the script again and update
+      this stack.
+  WorkloadPermissionsBoundaryArn:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^arn:aws[a-zA-Z-]*:iam::\\d{12}:policy/[\\w+=,.@/-]+$"
+    ConstraintDescription: Must be empty or an IAM managed policy ARN.
+    Description: >
+      Permissions boundary that every role Access Key Migration Assistant creates must carry. Leave empty to use AccessKeyMigrationWorkloadBoundary,
+      which this stack creates (everything the role's own policy allows, except IAM, Organizations, account, CloudTrail
+      and KMS key-policy changes, and passing roles other than the assistant's own and PassableRoleArns). Give your own
+      for a tighter limit. Do not use a policy under the /access-key-migration/ path: Access Key Migration Assistant may change those.
+  PassableRoleArns:
+    Type: CommaDelimitedList
+    Default: ""
+    Description: >
+      Existing roles Access Key Migration Assistant may pass to ECS tasks or EC2 instances, as full role ARNs separated by commas. Roles
+      Access Key Migration Assistant creates (under /access-key-migration/) need no entry. For ECS, list the service's task execution role, and its
+      task role if it already has one; Access Key Migration Assistant checks this list before a run and refuses to start if a role is missing.
+      With the default boundary, these are also the only roles (besides /access-key-migration/ ones) that a bounded workload
+      role may pass, so also list any role your workload itself passes.
+
+Conditions:
+  UseOwnBoundary: !Not [!Equals [!Ref WorkloadPermissionsBoundaryArn, ""]]
+  CreateDefaultBoundary: !Equals [!Ref WorkloadPermissionsBoundaryArn, ""]
+  HasPassableRoles: !Not [!Equals [!Join ["", !Ref PassableRoleArns], ""]]
+
+Resources:
+  # The default permissions boundary for roles Access Key Migration Assistant creates. Not under /access-key-migration/, so the remediation
+  # role cannot change it. A role's effective permissions are the intersection of its policy and this boundary.
+  DefaultWorkloadBoundary:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: CreateDefaultBoundary
+    Properties:
+      ManagedPolicyName: AccessKeyMigrationWorkloadBoundary
+      Path: /
+      Description: >-
+        Permissions boundary for roles Access Key Migration Assistant on AWS creates. Blocks IAM, Organizations, account,
+        CloudTrail and KMS key-policy changes, and passing roles other than the assistant's own and PassableRoleArns.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowWhatTheRolePolicyAllows
+            Effect: Allow
+            Action: "*"
+            Resource: "*"
+          # iam:Get* and iam:List* stay allowed: workloads read IAM. iam:PassRole is limited below.
+          - Sid: NoIdentityOrAccountChanges
+            Effect: Deny
+            Action:
+              - iam:Add*
+              - iam:Attach*
+              - iam:Change*
+              - iam:Create*
+              - iam:Deactivate*
+              - iam:Delete*
+              - iam:Detach*
+              - iam:Enable*
+              - iam:Put*
+              - iam:Remove*
+              - iam:Reset*
+              - iam:Resync*
+              - iam:Set*
+              - iam:Tag*
+              - iam:Untag*
+              - iam:Update*
+              - iam:Upload*
+              - organizations:*
+              - account:*
+            Resource: "*"
+          - Sid: KeepTheAuditTrail
+            Effect: Deny
+            Action:
+              - cloudtrail:DeleteTrail
+              - cloudtrail:StopLogging
+              - cloudtrail:UpdateTrail
+              - cloudtrail:PutEventSelectors
+              - cloudtrail:PutInsightSelectors
+              - cloudtrail:DeleteEventDataStore
+              - cloudtrail:UpdateEventDataStore
+            Resource: "*"
+          - Sid: KeepKeysAndTheirPolicies
+            Effect: Deny
+            Action:
+              - kms:ScheduleKeyDeletion
+              - kms:PutKeyPolicy
+              - kms:DisableKey
+            Resource: "*"
+          # A role with this boundary may pass only roles under /access-key-migration/ and the roles listed in
+          # PassableRoleArns, whatever its own policy allows. Without this, a policy that passes an administrator role to
+          # new compute would be limited only by Access Key Migration Assistant's PASSROLE_COVERED gate, not by IAM.
+          - Sid: PassOnlyAssistantOrListedRoles
+            Effect: Deny
+            Action: iam:PassRole
+            NotResource: !If
+              - HasPassableRoles
+              - !Split
+                - ","
+                - !Join
+                  - ","
+                  - - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                    - !Join [",", !Ref PassableRoleArns]
+              - - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+
+  RemediationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:${AWS::Partition}:iam::${AccessKeyMigrationAccountId}:root" }
+            Action: sts:AssumeRole
+            # Threat model S2: only the exact roles listed in AccessKeyMigrationRoleArns (Access Key Migration
+            # Assistant's migration and rotation step functions) may assume this role. There is no name-based fallback.
+            Condition:
+              StringEquals: { "sts:ExternalId": !Ref ExternalId }
+              ArnEquals: { "aws:PrincipalArn": !Ref AccessKeyMigrationRoleArns }
+      Tags:
+        - { Key: access-key-migration:role, Value: remediation }
+        # Access Key Migration Assistant reads this (iam:GetRole with the discovery role) and puts the boundary on every role it creates.
+        - Key: access-key-migration:workload-boundary
+          Value: !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]
+      Policies:
+        - PolicyName: AccessKeyMigrationRemediation
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: AccessKeysOnOptedInUsers
+                Effect: Allow
+                Action: [iam:CreateAccessKey, iam:UpdateAccessKey, iam:DeleteAccessKey]
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:user/*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              - Sid: ListKeys
+                Effect: Allow
+                Action: [iam:ListAccessKeys, iam:GetAccessKeyLastUsed]
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:user/*"
+              - Sid: AccessKeyMigrationStacks
+                Effect: Allow
+                # GetTemplate: a retried deploy step reuses a plan stack only if its template is the plan's.
+                Action: [cloudformation:CreateStack, cloudformation:DescribeStacks, cloudformation:DescribeStackEvents,
+                         cloudformation:GetTemplate, cloudformation:DeleteStack, cloudformation:TagResource]
+                Resource: !Sub "arn:${AWS::Partition}:cloudformation:*:${AWS::AccountId}:stack/access-key-migration-plan-*/*"
+              - Sid: AccessKeyMigrationPathRolesAndPolicies
+                Effect: Allow
+                # No iam:CreatePolicyVersion / iam:DeletePolicyVersion. An Access Key Migration Assistant policy is created once by the
+                # plan's own stack and deleted with it, so the policy a person approved cannot be rewritten afterwards.
+                Action:
+                  - iam:GetRole
+                  - iam:TagRole
+                  - iam:DeleteRole
+                  - iam:CreatePolicy
+                  - iam:DeletePolicy
+                  - iam:GetPolicy
+                  - iam:ListPolicyVersions
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:GetInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:UntagRole
+                  - iam:TagPolicy
+                  - iam:UntagPolicy
+                  - iam:TagInstanceProfile
+                  - iam:UntagInstanceProfile
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                  - iam:ListInstanceProfilesForRole
+                  - iam:ListEntitiesForPolicy
+                  - iam:GetPolicyVersion
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/access-key-migration/*"
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:instance-profile/access-key-migration/*"
+              # CloudFormation looks a role (and instance profile) up before creating it. For one that does not exist
+              # yet, IAM checks the lookup against role/<name> WITHOUT the /access-key-migration/ path, so the statement above does
+              # not match and the create fails with AccessDenied. Access Key Migration Assistant names every role it creates
+              # access-key-migration-<workload>-<plan id>. Read-only on purpose: no write action is allowed without the path.
+              - Sid: LookUpAccessKeyMigrationNamesBeforeCreate
+                Effect: Allow
+                Action: [iam:GetRole, iam:GetInstanceProfile]
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration-*"
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:instance-profile/access-key-migration-*"
+              # Every role Access Key Migration Assistant creates carries the boundary; there is no way to create one without it.
+              - Sid: CreateRoleWithBoundary
+                Effect: Allow
+                Action: [iam:CreateRole, iam:PutRolePermissionsBoundary]
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                Condition:
+                  StringEquals:
+                    "iam:PermissionsBoundary": !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]
+              # The boundary itself is never Access Key Migration Assistant's to change, even if a customer points at a /access-key-migration/ policy.
+              - Sid: ProtectWorkloadBoundary
+                Effect: Deny
+                Action: [iam:CreatePolicyVersion, iam:DeletePolicy, iam:DeletePolicyVersion, iam:SetDefaultPolicyVersion, iam:DeleteRolePermissionsBoundary]
+                Resource:
+                  - !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]
+                  - !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+              # Access Key Migration Assistant's own policies only, and only on roles Access Key Migration Assistant created (/access-key-migration/) or roles the customer
+              # opted in by tagging them access-key-migration:remediation-allowed=true (for example a Lambda execution role).
+              # Attaching also needs the role to carry the workload boundary, so IAM (not only Access Key Migration Assistant's code)
+              # limits what any Access Key Migration Assistant policy can grant. Roles Access Key Migration Assistant creates always carry it (CreateRoleWithBoundary);
+              # an existing role must have it set by the customer first (gate EXISTING_ROLE_BOUNDED explains how).
+              - Sid: AttachAccessKeyMigrationPoliciesToBoundedAccessKeyMigrationRoles
+                Effect: Allow
+                Action: iam:AttachRolePolicy
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                Condition:
+                  ArnLike: { "iam:PolicyARN": !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/access-key-migration/*" }
+                  StringEquals:
+                    "iam:PermissionsBoundary": !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]
+              - Sid: AttachAccessKeyMigrationPoliciesToBoundedOptedInRoles
+                Effect: Allow
+                Action: iam:AttachRolePolicy
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/*"
+                Condition:
+                  ArnLike: { "iam:PolicyARN": !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/access-key-migration/*" }
+                  StringEquals:
+                    "aws:ResourceTag/access-key-migration:remediation-allowed": "true"
+                    "iam:PermissionsBoundary": !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]
+              # Detaching only ever removes an Access Key Migration Assistant policy, so it needs neither the boundary nor the opt-in tag:
+              # rollback and clean-up must still work if the customer later took the boundary or the tag off the role.
+              - Sid: DetachAccessKeyMigrationPoliciesFromAccessKeyMigrationRoles
+                Effect: Allow
+                Action: iam:DetachRolePolicy
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                Condition:
+                  ArnLike: { "iam:PolicyARN": !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/access-key-migration/*" }
+              - Sid: DetachAccessKeyMigrationPoliciesFromOptedInRoles
+                Effect: Allow
+                Action: iam:DetachRolePolicy
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/*"
+                Condition:
+                  ArnLike: { "iam:PolicyARN": !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/access-key-migration/*" }
+              # By ARN only. AWS advises against ResourceTag conditions on iam:PassRole (unreliable), so roles
+              # outside /access-key-migration/ must be listed in PassableRoleArns.
+              - Sid: PassAccessKeyMigrationRolesToWorkloads
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/access-key-migration/*"
+                Condition:
+                  StringEquals: { "iam:PassedToService": [ecs-tasks.amazonaws.com, ec2.amazonaws.com] }
+              - !If
+                - HasPassableRoles
+                - Sid: PassListedRolesToWorkloads
+                  Effect: Allow
+                  Action: iam:PassRole
+                  Resource: !Ref PassableRoleArns
+                  Condition:
+                    StringEquals: { "iam:PassedToService": [ecs-tasks.amazonaws.com, ec2.amazonaws.com] }
+                - !Ref AWS::NoValue
+              # Lets Access Key Migration Assistant check before a run that it may pass every role the run needs (iam:SimulatePrincipalPolicy
+              # on this role only). Read-only.
+              - Sid: CheckOwnPermissions
+                Effect: Allow
+                Action: iam:SimulatePrincipalPolicy
+                Resource: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${RoleName}"
+              - Sid: EcsOptedIn
+                Effect: Allow
+                Action: ecs:UpdateService
+                Resource: "*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              - Sid: EcsRead
+                Effect: Allow
+                Action: [ecs:RegisterTaskDefinition, ecs:DescribeServices, ecs:DescribeTaskDefinition]
+                Resource: "*"
+              - Sid: LambdaOptedIn
+                Effect: Allow
+                Action: [lambda:UpdateFunctionConfiguration]
+                Resource: "*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              - Sid: LambdaRead
+                Effect: Allow
+                Action: lambda:GetFunctionConfiguration
+                Resource: "*"
+                # Only functions the customer opted in. The response includes environment variables, and
+                # Access Key Migration Assistant only reads functions it also updates (rotation consumers, which LambdaOptedIn requires tagged).
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              - Sid: Ec2OptedIn
+                Effect: Allow
+                Action: [ec2:AssociateIamInstanceProfile]
+                Resource: !Sub "arn:${AWS::Partition}:ec2:*:${AWS::AccountId}:instance/*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              # Only on instances the customer tagged (was every instance).
+              - Sid: Ec2DisassociateOptedIn
+                Effect: Allow
+                Action: ec2:DisassociateIamInstanceProfile
+                Resource: !Sub "arn:${AWS::Partition}:ec2:*:${AWS::AccountId}:instance/*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:remediation-allowed": "true" }
+              - Sid: Ec2ProfileRead
+                Effect: Allow
+                Action: ec2:DescribeIamInstanceProfileAssociations
+                Resource: "*"
+              - Sid: ManagedSecrets
+                Effect: Allow
+                Action: [secretsmanager:DescribeSecret, secretsmanager:GetSecretValue, secretsmanager:PutSecretValue, secretsmanager:UpdateSecretVersionStage]
+                # Only secrets in this account: a rotation never writes a new key into another account's secret, even
+                # one whose resource policy would allow this role.
+                Resource: !Sub "arn:${AWS::Partition}:secretsmanager:*:${AWS::AccountId}:secret:*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:managed": "true" }
+              - Sid: SecretKms
+                Effect: Allow
+                Action: [kms:Decrypt, kms:GenerateDataKey]
+                Resource: "*"
+                Condition:
+                  StringLike: { "kms:ViaService": "secretsmanager.*.amazonaws.com" }
+              - Sid: ProtectRootAndBreakGlass
+                Effect: Deny
+                Action: [iam:CreateAccessKey, iam:UpdateAccessKey, iam:DeleteAccessKey]
+                Resource: "*"
+                Condition:
+                  StringEquals: { "aws:ResourceTag/access-key-migration:protected": "true" }
+
+Outputs:
+  RemediationRoleArn:
+    Value: !GetAtt RemediationRole.Arn
+  WorkloadPermissionsBoundaryArn:
+    Description: The permissions boundary on every role Access Key Migration Assistant creates in this account.
+    Value: !If [UseOwnBoundary, !Ref WorkloadPermissionsBoundaryArn, !Ref DefaultWorkloadBoundary]

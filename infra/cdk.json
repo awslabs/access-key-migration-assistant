@@ -1,0 +1,69 @@
+{
+  "app": "npx ts-node --prefer-ts-exts bin/access-key-migration.ts",
+  "watch": {
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      "README.md",
+      "cdk*.json",
+      "**/*.d.ts",
+      "**/*.js",
+      "node_modules",
+      "test"
+    ]
+  },
+  "context": {
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy": true,
+    "access-key-migration": {
+      "prefix": "access-key-migration",
+      "mode": "single-account",
+      "targetAccounts": [],
+      "includeOus": [],
+      "excludeAccounts": [],
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1",
+        "ap-south-1"
+      ],
+      "externalId": "CHANGE-ME-to-a-random-string",
+      "discoveryRoleName": "AccessKeyMigrationDiscoveryRole",
+      "remediationRoleName": "AccessKeyMigrationRemediationRole",
+      "policyGenerationRoleName": "AccessKeyMigrationPolicyGenerationRole",
+      "cloudTrail": {
+        "bucketName": "",
+        "prefix": "",
+        "organizationId": "",
+        "trailArn": "",
+        "kmsKeyArn": ""
+      },
+      "orgUnusedAnalyzerArn": "",
+      "bedrockModelId": "",
+      "bedrockFoundationModelId": "",
+      "enableWrites": false,
+      "enableConfigScan": false,
+      "requireMfa": true,
+      "externalIdSecretName": "",
+      "rotationOptOutDays": 90,
+      "scanScheduleExpression": "rate(1 day)",
+      "windows": [
+        30,
+        90,
+        180
+      ],
+      "observationWindowDays": 7,
+      "observationCheckSeconds": 21600,
+      "allowedMigrationPatterns": ["LAMBDA_EXECUTION_ROLE"],
+      "allowShortObservation": false,
+      "athenaPricePerTb": 5,
+      "athenaBytesScannedCutoff": 107374182400,
+      "adminEmail": "",
+      "cognitoDomainPrefix": "",
+      "extraCallbackUrls": [],
+      "webDomainName": "",
+      "webCertificateArn": ""
+    }
+  }
+}
