@@ -6,7 +6,7 @@
 1. **Inventory** - five keys across two accounts; label tiles show the four evidence categories. Point out that
    nothing says "safe to delete".
 2. Open **payment-service-user** (`AKIA...T001`) - the deliberately ambiguous key:
-   - 420 days old, active; ~1,500 S3 events in 30 days across us-east-1 and us-west-2, weekday business hours.
+   - 420 days old, active; ~1,550 S3 events in 30 days in us-east-1, weekday business hours.
    - Likely dependency: ECS service `payments-api` (HIGH) - key ID in the task definition, `exec-env/AWS_ECS_FARGATE`,
      source IPs are that service's tasks.
    - **Callers not explained by any workload**: an AWS CLI caller from a public IP. This is the gap a key-age report

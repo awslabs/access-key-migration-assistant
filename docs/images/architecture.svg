@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How Access Key Migration Assistant on AWS works</title>
+<desc id="d">Two accounts. Your target accounts hold the access keys, the workloads, a read-only discovery role and the CloudTrail logs in S3. The assistant account runs three stages: 1 collect evidence every day using the read-only role and Athena; 2 your team reviews the evidence in a dashboard with MFA sign-in; 3 optionally, plan and run an approval-gated migration or rotation through an opt-in remediation role.</desc>
+<defs><marker id="h-475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="h-2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="h-0f766e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="h-b45309" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+<rect width="1600" height="1000" fill="#ffffff"/>
+<rect x="30" y="50" width="500" height="860" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+<text x="280" y="84" font-size="21" font-weight="700" fill="#0f766e" text-anchor="middle">Your target account(s)</text>
+<text x="280" y="106" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">where the access keys and workloads live</text>
+<rect x="600" y="50" width="970" height="860" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1085" y="84" font-size="21" font-weight="700" fill="#2563eb" text-anchor="middle">Access Key Migration Assistant account</text>
+<text x="1085" y="106" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">a separate account you deploy the assistant into, for example your security tooling account</text>
+<rect x="60" y="180" width="440" height="86" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="280.0" y="209.62" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">Discovery role</text>
+<text x="280.0" y="229.12" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">read-only · protected by an ExternalId</text>
+<text x="280.0" y="247.62" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">only the assistant&#x27;s listed roles can use it</text>
+<text x="64" y="300" font-size="13.5" font-weight="700" fill="#475569" text-anchor="start">It lists and reads:</text>
+<rect x="60" y="312" width="212" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="166.0" y="338.55" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">IAM users</text>
+<text x="166.0" y="358.05" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">and their access keys</text>
+<rect x="288" y="312" width="212" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="394.0" y="338.55" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Workloads</text>
+<text x="394.0" y="358.05" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">Lambda · ECS · EC2</text>
+<rect x="60" y="420" width="440" height="64" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="280.0" y="447.87" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">CloudTrail trail</text>
+<text x="280.0" y="467.37" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">management events: Read and Write · all your Regions</text>
+<path d="M280,484 L280,511" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#h-475569)" stroke-linejoin="round"/>
+<rect x="60" y="514" width="440" height="64" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="280.0" y="541.87" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">S3 bucket with the trail&#x27;s log files</text>
+<text x="280.0" y="561.37" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">the assistant reads these logs through Athena</text>
+<rect x="60" y="632" width="440" height="136" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="280.0" y="668.12" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">Remediation role (optional)</text>
+<text x="280.0" y="687.62" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">write access · deployed only if you choose to</text>
+<text x="280.0" y="706.12" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">changes your users, workloads and secrets only if</text>
+<text x="280.0" y="724.62" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">you tag them; also creates its own roles, policies</text>
+<text x="280.0" y="743.12" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle">and stacks under the access-key-migration name</text>
+<rect x="620" y="122" width="930" height="212" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.5" stroke-width="1.4"/>
+<circle cx="650" cy="150" r="15" fill="#2563eb"/>
+<text x="650" y="155.5" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="676" y="155" font-size="17" font-weight="700" fill="#0f172a" text-anchor="start">Collect evidence</text>
+<text x="676" y="174" font-size="13" font-weight="400" fill="#475569" text-anchor="start">every day and whenever you click Run scan · read-only</text>
+<rect x="646" y="192" width="160" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="726.0" y="219.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Accounts</text>
+<text x="726.0" y="237.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">which accounts</text>
+<rect x="827" y="192" width="160" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="907.0" y="219.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Inventory</text>
+<text x="907.0" y="237.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">users and keys</text>
+<path d="M808,223 L824,223" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1008" y="192" width="160" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1088.0" y="219.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Coverage</text>
+<text x="1088.0" y="237.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">is the trail enough?</text>
+<path d="M989,223 L1005,223" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1189" y="192" width="160" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1269.0" y="219.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Usage</text>
+<text x="1269.0" y="237.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">calls made by each key</text>
+<path d="M1170,223 L1186,223" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1370" y="192" width="160" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1450.0" y="219.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Correlate</text>
+<text x="1450.0" y="237.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">key → likely workload</text>
+<path d="M1351,223 L1367,223" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1189" y="272" width="160" height="46" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1269.0" y="299.64" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Athena query</text>
+<path d="M1269.0,254 L1269.0,270" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1370" y="272" width="160" height="46" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1450.0" y="299.64" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">Evidence store</text>
+<path d="M1450.0,254 L1450.0,270" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<text x="646" y="290" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Counts every call each key made and links the key</text>
+<text x="646" y="308" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">to the workload most likely using it.</text>
+<rect x="620" y="366" width="930" height="226" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.5" stroke-width="1.4"/>
+<circle cx="650" cy="394" r="15" fill="#2563eb"/>
+<text x="650" y="399.5" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="676" y="399" font-size="17" font-weight="700" fill="#0f172a" text-anchor="start">Review the evidence</text>
+<text x="676" y="418" font-size="13" font-weight="400" fill="#475569" text-anchor="start">in a web dashboard · sign-in with MFA (on by default)</text>
+<rect x="646" y="436" width="200" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="746.0" y="463.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Your team</text>
+<text x="746.0" y="481.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">operators and approvers</text>
+<rect x="874" y="436" width="200" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="974.0" y="463.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Dashboard</text>
+<text x="974.0" y="481.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">in your browser</text>
+<path d="M848,467 L871,467" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1102" y="436" width="200" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1202.0" y="463.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Sign-in</text>
+<text x="1202.0" y="481.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Amazon Cognito + MFA</text>
+<path d="M1076,467 L1099,467" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1330" y="436" width="200" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1430.0" y="463.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">API</text>
+<text x="1430.0" y="481.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">checks the user&#x27;s group</text>
+<path d="M1304,467 L1327,467" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<path d="M1450.0,436 L1450.0,320" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<rect x="1376.5" y="338" width="55.0" height="22" rx="11" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="1404.0" y="353.5" font-size="12.5" font-weight="700" fill="#2563eb" text-anchor="middle">reads</text>
+<rect x="1102" y="520" width="428" height="56" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="1316.0" y="543.89" font-size="14.5" font-weight="700" fill="#0f172a" text-anchor="middle">AI explainer (optional, Amazon Bedrock)</text>
+<text x="1316.0" y="562.39" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">explains the evidence in words; every number is checked first</text>
+<path d="M1430.0,498 L1430.0,518" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#h-2563eb)" stroke-linejoin="round"/>
+<text x="646" y="538" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Each key gets one of four evidence labels.</text>
+<text x="646" y="556" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="start">No key is ever labelled “safe to delete”.</text>
+<rect x="620" y="624" width="930" height="250" rx="12" fill="#fffbeb" stroke="#b45309" stroke-opacity="0.5" stroke-width="1.4" stroke-dasharray="7 5"/>
+<circle cx="650" cy="652" r="15" fill="#b45309"/>
+<text x="650" y="657.5" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="676" y="657" font-size="17" font-weight="700" fill="#0f172a" text-anchor="start">Plan and change (optional)</text>
+<text x="676" y="676" font-size="13" font-weight="400" fill="#475569" text-anchor="start">write mode is off by default · changes are approval-gated</text>
+<rect x="646" y="694" width="268" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<text x="780.0" y="723.3" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Plan</text>
+<text x="780.0" y="741.8" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">least-privilege policy</text>
+<text x="780.0" y="759.3" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">from IAM Access Analyzer</text>
+<rect x="954" y="694" width="268" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<text x="1088.0" y="732.05" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">A second person approves</text>
+<text x="1088.0" y="750.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">MFA · not the requester</text>
+<path d="M916,736 L951,736" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#h-b45309)" stroke-linejoin="round"/>
+<rect x="1262" y="694" width="268" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<text x="1396.0" y="714.55" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Migration or rotation</text>
+<text x="1396.0" y="733.05" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">migration: workload → IAM role</text>
+<text x="1396.0" y="750.55" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">rotation: new key → Secrets Manager</text>
+<text x="1396.0" y="768.05" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">then the old key is retired</text>
+<path d="M1224,736 L1259,736" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#h-b45309)" stroke-linejoin="round"/>
+<rect x="646" y="790" width="212" height="38" rx="10" fill="#ffffff" stroke="#e2c08d" stroke-width="1.6"/>
+<text x="752.0" y="813.32" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">Scheduler</text>
+<rect x="870" y="790" width="212" height="38" rx="10" fill="#ffffff" stroke="#e2c08d" stroke-width="1.6"/>
+<text x="976.0" y="813.32" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">Secrets Manager</text>
+<rect x="1094" y="790" width="212" height="38" rx="10" fill="#ffffff" stroke="#e2c08d" stroke-width="1.6"/>
+<text x="1200.0" y="813.32" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">Email alerts (SNS)</text>
+<rect x="1318" y="790" width="212" height="38" rx="10" fill="#ffffff" stroke="#e2c08d" stroke-width="1.6"/>
+<text x="1424.0" y="813.32" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">Audit log</text>
+<text x="646" y="853" font-size="12.8" font-weight="400" fill="#475569" text-anchor="start">Automatic rollback: the old key is switched back on if, for example, an alarm fires, a health check fails or the key is used.</text>
+<path d="M644,223 L504,223" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#h-0f766e)" stroke-linejoin="round"/>
+<rect x="530.5" y="209" width="69.0" height="22" rx="11" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="565" y="224.5" font-size="12.5" font-weight="700" fill="#0f766e" text-anchor="middle">assumes</text>
+<path d="M1269.0,318 L1269.0,345 L578,345 L578,546 L504,546" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#h-0f766e)" stroke-linejoin="round"/>
+<rect x="860.0" y="331" width="160.0" height="22" rx="11" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="940" y="346.5" font-size="12.5" font-weight="700" fill="#0f766e" text-anchor="middle">reads the trail logs</text>
+<path d="M1530,736 L1560,736 L1560,892 L560,892 L560,700 L504,700" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#h-b45309)" stroke-linejoin="round"/>
+<rect x="917.5" y="878" width="265.0" height="22" rx="11" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text x="1050" y="893.5" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="middle">assumes, only when write mode is on</text>
+<line x1="40" y1="948" x2="90" y2="948" stroke="#0f766e" stroke-width="2.4"/>
+<text x="100" y="953" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">Read-only access across accounts</text>
+<line x1="390" y1="948" x2="440" y2="948" stroke="#b45309" stroke-width="2.4" stroke-dasharray="7 5"/>
+<text x="450" y="953" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">Write access: only if you turn on write mode; changes are approval-gated</text>
+<line x1="1030" y1="948" x2="1080" y2="948" stroke="#2563eb" stroke-width="2.4"/>
+<text x="1090" y="953" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">Flow inside the assistant account</text>
+</svg>

@@ -28,23 +28,29 @@ confirmation needed*, *Low observed activity risk* or *Insufficient telemetry*. 
 needs its own approval. A rotation run deletes the old key only after the new one has been in use for the
 observation period without a failed health check or any use of the old key.
 
-```
- Target account(s)                            Access Key Migration Assistant account (delegated security tooling)
- ┌──────────────────────────┐                 ┌───────────────────────────────────────────────────────────┐
- │ AccessKeyMigrationDiscoveryRole    │◄── assume ──────│ Collection workflow (Step Functions, daily + on demand)   │
- │  (read-only, ExternalId) │                 │   Accounts → Inventory → Coverage → Usage → Correlate     │
- │ AccessKeyMigrationRemediationRole  │◄── assume ──┐   │                     │ Athena (partition projection)     │
- │  (opt-in, tag-scoped)    │             │   │                     ▼                                    │
- └──────────────────────────┘             │   │ Org CloudTrail bucket (S3) ─► DynamoDB evidence store    │
- Org multi-Region CloudTrail ─► S3 ───────┼──►│                                     │                    │
-                                          │   │ API Gateway + Cognito ◄── React dashboard (CloudFront)   │
-                                          │   │        │                                                  │
-                                          │   │        ├─► Explainer Lambda ─► Bedrock (answer checked)   │
-                                          │   │        ├─► Plan workflow (Access Analyzer policy gen)     │
-                                          └───│────────┴─► Migration / Rotation workflows ◄─ approvals   │
-                                              │            EventBridge Scheduler · Secrets Manager · SNS  │
-                                              └───────────────────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="docs/images/architecture.svg" width="100%" alt="How Access Key Migration Assistant on AWS works. Your target accounts hold the access keys, the workloads, a read-only discovery role and the CloudTrail logs in S3. The assistant account collects evidence every day, shows it in a dashboard with MFA sign-in, and, only if you turn on write mode, plans and runs approval-gated migrations or rotations through an opt-in remediation role.">
+</p>
+
+**How it works**
+
+1. **Collect evidence (read-only).** Every day, and whenever you click **Run scan**, a workflow in the assistant's
+   account uses the read-only discovery role in each target account to list IAM users, their access keys and the
+   workloads that might use them. It checks your CloudTrail trail, queries its log files with Athena to count the
+   calls each key made, and links each key to the workload most likely using it. Results go to the evidence store.
+2. **Review the evidence.** Your team signs in to the dashboard (Amazon Cognito, MFA required by default). Each key shows how
+   it was used, which workload it is linked to and why, and one of the four evidence labels. The optional AI
+   explainer answers questions about a key; its answer is shown only if every number in it matches the evidence.
+3. **Plan and change (optional, off by default).** Nothing changes until you turn on write mode, deploy the
+   opt-in remediation role and a second person approves (a scheduled rotation can skip that approval only if two
+   approvers opted it out; see [SECURITY.md](SECURITY.md)). There are two kinds of change:
+   - **Migration:** for a supported workload, the assistant builds a plan (a least-privilege policy, a new IAM role
+     and the change to the workload), moves the workload to the role, then retires the old key.
+   - **Rotation:** for a key that has to stay, it creates a new key, writes it to Secrets Manager, refreshes the
+     consumers, then retires the old key.
+
+   In both, the old key is switched back on automatically if something goes wrong while it is being observed.
+
 
 ## What has been tested
 
@@ -84,11 +90,36 @@ The five phases map to the code: **Discover** (`collectors/`), **Explain usage**
 
 ## 1. Try it in 2 minutes (no AWS needed)
 
+See what the assistant shows you before you deploy anything. This runs the dashboard on your own computer with
+made-up sample data: no AWS account, credentials or deployment are needed, and nothing in demo mode calls AWS.
+You need Node.js 20.19 or later, or 22.12 or later.
+
 ```bash
-cd web && npm install && npm run demo      # open http://localhost:5173
+cd web
+npm install
+npm run demo      # then open http://localhost:5173 in your browser
 ```
-The demo data is produced by running the real Access Key Migration Assistant models on synthetic CloudTrail aggregates
-(`python3 demo/generate_fixtures.py` regenerates it). See [docs/DEMO.md](docs/DEMO.md) for the storyline.
+
+What to look at, in this order:
+
+1. **Inventory.** Five sample access keys in two accounts, each with one of the four evidence labels. Notice that
+   no key says "safe to delete".
+2. **payment-service-user.** Click the key to see how it is really used: about 1,550 S3 calls in 30 days, all in
+   us-east-1, mostly on weekdays. The assistant links it to the ECS service `payments-api` and shows why. It also lists a
+   caller that no workload explains (an AWS CLI call from a public IP address), which you would have to settle
+   before the key could be retired.
+3. **Ask a question** on the same key page, for example "What is known versus inferred about this key?".
+4. **legacy-reporting.** Not used in the last 30 days, but used at quarter end: "not recently used" is not the same
+   as "unused".
+5. **ci-deployer.** Labelled *Insufficient telemetry*. Open **Coverage** to see why: its trail logs write events
+   only, in one Region, to a bucket the assistant can't query.
+6. **Plans**, then **a1b2c3d4e5f6.** A sample migration plan for the ECS key: the least-privilege policy, the
+   CloudFormation preview, the safety checks, the rollback steps and how the change is validated.
+7. **Approvals.** Approve a step and see the audit trail. A real deployment requires the approver to be a different
+   person from the requester.
+
+The sample data is produced by running the assistant's real models on synthetic CloudTrail data
+(`python3 demo/generate_fixtures.py` regenerates it). [docs/DEMO.md](docs/DEMO.md) has the full walkthrough.
 
 ## 2. Run the tests
 
@@ -99,8 +130,37 @@ python3 -m pytest
 
 ## 3. Deploy (single account first)
 
-**Prerequisites:** Node 20+, Python 3.12, AWS CDK v2 (`npm i -g aws-cdk`), credentials for the account that
-will host Access Key Migration Assistant, and an existing CloudTrail trail delivering to S3.
+**Prerequisites:** Node.js 20.19+ or 22.12+, Python 3.12, AWS CDK v2 (`npm i -g aws-cdk`), credentials for the account that
+will host Access Key Migration Assistant, and an existing CloudTrail trail delivering to S3 (details below).
+
+**What your CloudTrail trail needs**
+
+The assistant learns how each key is used only from your CloudTrail logs, so the trail decides how complete the
+evidence is. Every scan checks the trail and lists any gap on the **Coverage** page.
+
+*Required: without these, no usage evidence can be collected*
+- An existing CloudTrail **trail** that delivers log files to an **S3 bucket**. The assistant reads the log files
+  in that bucket with Athena. A CloudTrail Lake event data store or a CloudWatch Logs group on its own is not enough.
+- The trail must be **logging**, and its bucket and log file prefix must be the ones you give the assistant in
+  Step 2. Otherwise the scan reports a critical gap (`NO_ACTIVE_TRAIL` or `TRAIL_NOT_IN_QUERY_BUCKET`).
+- The assistant must be able to read the bucket. If the bucket is in another account, such as a Log Archive
+  account, add the bucket policy in Step 4.
+
+*Needed for complete evidence: without these, scans still run but report a gap and the evidence is weaker*
+- **Management events** with API activity set to **Read and Write**. A write-only trail hides List, Get and
+  Describe calls made with keys (`READ_EVENTS_NOT_LOGGED`).
+- **All the Regions you list in Step 2.** A multi-Region trail covers them all (`REGIONS_NOT_COVERED`).
+- **Log file validation** turned on. Without it, nothing shows that the log files were not changed, so the
+  assistant marks the evidence as unverified (`LOG_FILE_VALIDATION_DISABLED`).
+- **At least 180 days of logs** kept in the bucket, the longest look-back period by default
+  (`RETENTION_SHORTER_THAN_WINDOW`).
+
+*Optional*
+- **Data events** for S3 objects or Lambda invocations, if you want to see data-plane use of keys. They add
+  CloudTrail cost (`NO_DATA_EVENTS` otherwise).
+- An **organization trail** works: give its organization ID (`o-xxxxxxxxxx`) in Step 2. So do SSE-KMS encrypted
+  log files: give the KMS key in Step 2. Neither has been tested in this release (see
+  [What has been tested](#what-has-been-tested)).
 
 **Step 1 - Confirm your trail**
 1. Search for **CloudTrail** in the AWS console → click **Trails**.
@@ -108,23 +168,47 @@ will host Access Key Migration Assistant, and an existing CloudTrail trail deliv
 3. Under **Management events**, confirm **API activity: Read and Write**. (Write-only hides List/Get/Describe use of keys.)
 4. Optional: under **Data events**, add S3 / Lambda selectors for workloads you care about (adds cost).
 
-**Step 2 - Configure** `infra/cdk.json` → `context.access-key-migration`
-- `cloudTrail.bucketName`, `cloudTrail.prefix`, `cloudTrail.organizationId`, `cloudTrail.trailArn`
-- `regions`: every enabled Region you want analysed
-- The ExternalId: create it once as a Secrets Manager secret in the Access Key Migration Assistant account and Region, and set
-  `externalIdSecretName` to its name. The assistant reads it at run time, so it is not in any function's
-  configuration or CloudFormation template:
-  `aws secretsmanager create-secret --name access-key-migration/external-id --secret-string "$(openssl rand -hex 24)"`
-  The target-account role templates ask for the same value; read it with
-  `aws secretsmanager get-secret-value --secret-id access-key-migration/external-id --query SecretString --output text`.
-  Passing `externalId` directly still works, but then the value is in every Access Key Migration Assistant function's configuration.
+**Step 2 - Tell the assistant about your environment**
+
+Before you deploy, the assistant needs a few facts: where your CloudTrail log files are, which Regions and
+accounts to look at, and a shared secret (the ExternalId) that only it and your target-account roles know. You
+don't change any code. Write the values down now; in Step 3 you pass them on the command line with `-c name=value`.
+(You can instead type them into `infra/cdk.json` under `context.access-key-migration`, but the command line keeps
+them out of git.)
+
+| Setting (`-c` name) | Required? | What to put | Where to find it |
+|---|---|---|---|
+| `bucket` | Yes | The S3 bucket your trail delivers to | Step 1: **S3 bucket** |
+| `trailPrefix` | If your trail uses one | The trail's log file prefix | Step 1: **Log file prefix** |
+| `trailArn` | Recommended | The trail ARN. Without it, plans can't use IAM Access Analyzer policy generation and fall back to the actions seen in the logs, flagged for review | Step 1: **Trail ARN** |
+| `organizationId` | Organization trail only | The `o-xxxxxxxxxx` ID | Step 1 |
+| `trailKmsKeyArn` | Encrypted logs only | The KMS key ARN that encrypts the trail's log files | The trail's settings |
+| `regions` | Yes | Every Region your workloads use, comma-separated, for example `us-east-1,ap-south-1`. The example list in `cdk.json` is a placeholder | Your own account |
+| `targetAccounts` | Optional | Account IDs to scan, comma-separated. Leave it out to scan only the account the assistant is deployed in | Your own account |
+| `externalIdSecretName` | Yes, unless you pass `externalId` (see below) | The name of the secret you create below, for example `access-key-migration/external-id` | You create it |
+| `adminEmail` | Optional | An email address that receives approval requests and alerts | - |
+| `bedrockModelId` | Optional | See the note below. Leave it out to show plain summaries instead of AI answers | - |
+| `enableWrites` | Leave out | Write actions stay off (`false`) for the first deployment | - |
+
+Then create the ExternalId once, as a Secrets Manager secret in the account and Region where you deploy the
+assistant. The assistant reads it at run time, so it is not in any function's configuration or CloudFormation
+template:
+`aws secretsmanager create-secret --name access-key-migration/external-id --secret-string "$(openssl rand -hex 24)"`.
+The target-account role templates (Step 5) ask for the same value; read it with
+`aws secretsmanager get-secret-value --secret-id access-key-migration/external-id --query SecretString --output text`.
+Passing `externalId` directly still works, but then the value is in every Access Key Migration Assistant function's configuration.
+
+Check your settings before deploying. `cdk synth` stops with a list of anything required that is missing:
+```bash
+cd infra && npm install && npm run check
+npx cdk synth -c bucket=<trail-bucket> -c trailArn=<trail-arn> -c regions=us-east-1,ap-south-1 \
+  -c externalIdSecretName=access-key-migration/external-id
+```
+
+Other settings, all optional:
 - `bedrockModelId`: a model or inference profile ID you have access to (leave empty to use deterministic summaries).
   With a cross-Region inference profile, Amazon Bedrock may process requests in any of the Regions associated with
   that profile; see [Supported Regions and models for inference profiles](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html).
-- Keep `enableWrites: false` for the first deployment.
-- Any of these can instead be passed on the command line so secrets stay out of git, for example:
-  `npx cdk synth -c externalIdSecretName=access-key-migration/external-id -c bucket=<trail-bucket> -c regions=us-east-1,ap-south-1`
-  (also `trailPrefix`, `organizationId`, `trailArn`, `trailKmsKeyArn`, `targetAccounts`, `bedrockModelId`, `adminEmail`).
 - Optional, recommended for production: set `webDomainName` and `webCertificateArn` (an ACM certificate in **us-east-1**)
   so CloudFront serves the dashboard on your domain and enforces TLS 1.2. Without them the default `*.cloudfront.net`
   certificate still accepts TLS 1.0. After deploying, point the domain at the `DistributionDomainName` output
@@ -134,8 +218,6 @@ will host Access Key Migration Assistant, and an existing CloudTrail trail deliv
   `cdk.json` allows no extra sign-in address, and synth refuses an `http://localhost` address without that setting.
 - Do not run `npm audit fix --force` in `infra/`: it downgrades aws-cdk-lib. The remaining minimatch advisory is bundled
   inside aws-cdk-lib and clears with a future aws-cdk-lib release.
-- Check the CDK code compiles before deploying: `cd infra && npm install && npm run check && npx cdk synth`.
-  `cdk synth` stops with a list of configuration errors if something required is missing.
 
 **Step 3 - Deploy Access Key Migration Assistant**
 ```bash
